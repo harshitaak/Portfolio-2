@@ -10,6 +10,9 @@
                                  close. Each filter is a step of the scale above the last,
                                  and the row pans from left to right.
     .navmenu a, .logo            each page has its own note, then a swish as it slides in
+    .custom-carousel-nav         each slide has its own note, heard at its place in the
+                                 carousel (first left, last right), with a swish from
+                                 the side the new slide comes in from
     data-sound="..."             opts any other element in: button | card | link |
                                  open | close | signature
                                  ("open" plays as "close" while aria-expanded="true")
@@ -207,6 +210,24 @@
         dest.connect(out);
       }
       noise(dest, t, { freq: 2200 * v, to: 600 * v, q: 0.9, peak: 0.16, attack: 0.14, length: 0.5 });
+    },
+    slide(out, t, v, opts) {
+      // The note sits at the slide's place in the carousel (opts.at, -1 to 1).
+      // The swish starts off to the side the slide comes in from (opts.dir:
+      // next from the right, previous from the left) and lands on that place.
+      const at = opts.at || 0;
+      let swish = out, ring = out;
+      if (ctx.createStereoPanner) {
+        swish = ctx.createStereoPanner();
+        swish.pan.setValueAtTime(Math.max(-1, Math.min(1, at + 0.5 * (opts.dir || 1))), t);
+        swish.pan.linearRampToValueAtTime(at, t + 0.22);
+        swish.connect(out);
+        ring = ctx.createStereoPanner();
+        ring.pan.value = at;
+        ring.connect(out);
+      }
+      noise(swish, t, { freq: 1800 * v, to: 700 * v, q: 0.9, peak: 0.22, attack: 0.04, length: 0.24 });
+      tone(ring, t + 0.05, { type: 'triangle', freq: note(opts.note || 0, 4) * v, peak: 0.26, attack: 0.004, length: 0.18 });
     },
     section(out, t, v) {
       noise(out, t, { freq: 2400 * v, q: 1.2, peak: 0.07, length: 0.012 });
@@ -432,9 +453,37 @@
     }).observe(btn, { attributes: true, attributeFilter: ['aria-expanded'] });
   }
 
+  /* Carousels: follows the slide itself, so the arrows, a swipe, a drag and a
+     pagination dot all sound. Each slide has its own step of the scale, wrapping
+     at the octave; a dot that jumps several slides plays only where it lands. */
+  function watchCarousels() {
+    document.querySelectorAll('.custom-carousel-nav').forEach(function (el) {
+      const swiper = el.swiper;
+      if (!swiper) return;
+      let last = swiper.realIndex;
+      swiper.on('realIndexChange', function () {
+        const now = swiper.realIndex;
+        const count = swiper.slides.filter(function (s) {
+          return !s.classList.contains('swiper-slide-duplicate');
+        }).length || 1;
+        // Shorter way round, so the loop's wrap from last to first counts as next.
+        const ahead = (now - last + count) % count;
+        last = now;
+        play('slide', {
+          pan: 0,   // the sound places itself; see slide above
+          at: count > 1 ? 0.9 * (2 * now / (count - 1) - 1) : 0,
+          note: now % 7,
+          dir: ahead <= count / 2 ? 1 : -1
+        });
+      });
+    });
+  }
+
   watchLightbox();
-  // On load, because Lucide swaps the hamburger's <i> for an <svg> after this runs.
+  // On load, because Lucide swaps the hamburger's <i> for an <svg> after this
+  // runs, and main.js builds the carousels on load (its listener comes first).
   window.addEventListener('load', watchMobileNav);
+  window.addEventListener('load', watchCarousels);
 
   syncToggles();
   playArrival();
