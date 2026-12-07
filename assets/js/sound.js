@@ -168,9 +168,12 @@
       tone(out, t, { freq: note(4, 4) * v, peak: 0.045, attack: 0.006, length: 0.05 });
     },
     card(out, t, v) {
-      noise(out, t, { freq: 1100 * v, q: 0.7, peak: 0.5, length: 0.04 });
-      noise(out, t + 0.012, { freq: 2600 * v, q: 0.6, peak: 0.12, length: 0.05 });
-      tone(out, t, { freq: note(0, 3) * v, to: note(0, 2) * v, peak: 0.22, length: 0.06 });
+      // A crisp paper snap with a short wooden "tok" on E6 (1319 Hz), where small
+      // speakers are clear. It used to sit on A3 falling to A2, which laptops and
+      // phones barely play, and it is now well apart from the low CTA press.
+      noise(out, t, { freq: 2400 * v, q: 0.8, peak: 0.45, length: 0.025 });
+      noise(out, t + 0.015, { freq: 1200 * v, q: 0.6, peak: 0.2, length: 0.07 });
+      tone(out, t, { freq: note(4, 5) * v, to: note(4, 5) * v * 0.94, peak: 0.3, attack: 0.002, length: 0.09 });
     },
     link(out, t, v) {
       noise(out, t, { freq: 3000 * v, q: 1, peak: 0.12, length: 0.01 });
