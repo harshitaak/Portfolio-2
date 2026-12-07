@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Controls</title>
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+  <link href="controls.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="cursor"></div>
+
+  <main class="main">
+
+    <section class="section">
+      <div class="container">
+        <div class="d-flex justify-content-end">
+          <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto"
+          aria-live="polite">
+          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+            <mask class="moon" id="moon-mask">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <circle cx="24" cy="10" r="6" fill="black" />
+            </mask>
+            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+            <g class="sun-beams">
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </g>
+          </svg>
+        </button>
+        </div>
+        <div class="text-center mb-5">
+          <h1>Controls</h1>
+          <p>Four controls that behave like hardware. Together they tune the sound.</p>
+        </div>
+
+        <div class="control-panel">
+
+          <div class="control">
+            <span class="control__label" id="label-sound">Sound</span>
+            <div class="control__stage">
+              <button class="toggle-switch" type="button" role="switch" data-sound="button" aria-checked="false" aria-labelledby="label-sound" data-sound-toggle>
+                <span class="toggle-switch__lever"></span>
+              </button>
+            </div>
+            <span class="control__value" aria-hidden="true"><span class="is-on">On</span><span class="is-off">Off</span></span>
+            <p class="control__hint">Click to flip</p>
+          </div>
+
+          <div class="control">
+            <span class="control__label" id="label-volume">Volume</span>
+            <div class="control__stage">
+              <div class="knob" data-control="knob" data-setting="volume" role="slider" tabindex="0" aria-labelledby="label-volume" aria-valuemin="0" aria-valuemax="100" data-cursor data-lenis-prevent>
+                <svg class="knob__scale" viewBox="0 0 100 100" aria-hidden="true"></svg>
+                <span class="knob__cap"></span>
+                <span class="knob__pointer"></span>
+              </div>
+            </div>
+            <span class="control__value" aria-hidden="true"></span>
+            <p class="control__hint">Drag up or down, or scroll</p>
+          </div>
+
+          <div class="control">
+            <span class="control__label" id="label-tone">Tone</span>
+            <div class="control__stage">
+              <div class="fader" data-control="fader" data-setting="tone" role="slider" aria-orientation="vertical" tabindex="0" aria-labelledby="label-tone" aria-valuemin="0" aria-valuemax="100" data-cursor data-lenis-prevent>
+                <span class="fader__track"></span>
+                <span class="fader__cap"></span>
+              </div>
+            </div>
+            <span class="control__value" aria-hidden="true"></span>
+            <p class="control__hint">Drag, and it catches at each mark</p>
+          </div>
+
+          <div class="control">
+            <span class="control__label" id="label-reset">Reset</span>
+            <div class="control__stage">
+              <div class="guard" data-control="guard">
+                <button class="guard__cover" type="button" aria-label="Safety cover" aria-expanded="false" data-sound="open"></button>
+                <button class="guard__button" type="button" data-sound="button" aria-label="Reset volume and tone" disabled></button>
+              </div>
+            </div>
+            <span class="control__value" aria-hidden="true">Guarded</span>
+            <p class="control__hint">Lift the cover, then press</p>
+          </div>
+
+        </div>
+
+        <p class="control-panel__note">Hold Shift for fine moves. Double-click the knob or fader to reset it.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/sound.js"></script>
+  <script src="controls.js"></script>
+  <script src="https://unpkg.com/lucide@1.31.0"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

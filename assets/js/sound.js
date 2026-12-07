@@ -1,0 +1,447 @@
+/*==============================================================
+  UI SOUND — every sound is synthesised with the Web Audio API, no audio files.
+  Off by default. The choice is kept in localStorage.
+
+  MARKUP
+    <button data-sound-toggle>   turns sound on/off (aria-pressed, or
+                                 aria-checked when it is a role="switch")
+    .btn-fly, .portfolio-link,   the CTAs, project cards and filters sound by themselves,
+    .portfolio-filters li        and so do the lightbox and mobile menu as they open and
+                                 close. Each filter is a step of the scale above the last,
+                                 and the row pans from left to right.
+    .navmenu a, .logo            each page has its own note, then a swish as it slides in
+    data-sound="..."             opts any other element in: button | card | link |
+                                 open | close | signature
+                                 ("open" plays as "close" while aria-expanded="true")
+    data-hover                   adds a faint hover tone
+    <html data-sound-preview>    plays even while sound is off (the options page)
+
+  SCRIPT — window.uiSound
+    play(name, { el, pan, note, flat })
+                                 el sets the stereo position, unless pan (-1 left to
+                                 1 right) gives it; note (0 up) picks a
+                                 step of the scale for "detent"; flat skips the
+                                 pitch variation
+    isOn(), toggle()
+    get(key), set(key, value)    key: "volume" or "tone", 0 to 1; not remembered
+    defaults                     { volume, tone }
+
+  All pitches come from A major, so the sounds read as one instrument.
+==============================================================*/
+(function () {
+  'use strict';
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const PREF_KEY = 'sound-preference';
+  const DEFAULTS = { volume: 0.6, tone: 0.75 };
+
+  // Sounds later than this after their trigger are dropped rather than played
+  // out of step with what is on screen (the context can be slow to wake).
+  const STALE_MS = 150;
+  const ARRIVE_STALE_MS = 400;   // the slide it accompanies lasts 600
+
+  // Shortest gap between two plays of the same sound, so sweeping across the
+  // nav doesn't turn into a buzz. Not detent: it steps through the scale, and a
+  // dropped one would skip a note.
+  const MIN_GAP_MS = { hover: 60, section: 250 };
+
+  // What sounds without any markup, as [selector, sound]. data-sound wins over these.
+  const AUTO = [
+    ['.btn-fly', 'button'],
+    ['.portfolio-link', 'card'],
+    ['.portfolio-filters li', 'detent'],
+    ['.navmenu a[href], .logo', 'page']
+  ];
+
+  // How far out the first and last filters sit, where 1 is one speaker only.
+  const FILTER_PAN = 0.9;
+
+  // A page's note is its place here: home on A, then up the scale in nav order.
+  const PAGES = ['index', 'about', 'philosophy', 'projects'];
+  function pageNote(link) {
+    const file = link.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+    return Math.max(0, PAGES.indexOf(file));
+  }
+
+  // A major: A B C# D E F# G#, as semitones above A.
+  const SCALE = [0, 2, 4, 5, 7, 9, 11];
+  function note(step, octave) {
+    const wrapped = ((step % 7) + 7) % 7;
+    const semitones = SCALE[wrapped] + 12 * (octave + Math.floor(step / 7));
+    return 440 * Math.pow(2, (semitones - 48) / 12); // octave 4 starts at A4 = 440
+  }
+
+  /* ---- Preferences ---- */
+
+  function read(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function write(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* private mode */ }
+  }
+
+  let on = read(PREF_KEY) === 'on';
+  const preview = document.documentElement.hasAttribute('data-sound-preview');
+  const settings = Object.assign({}, DEFAULTS);
+
+  /* ---- Audio graph: voice -> pan -> tone filter -> volume -> limiter -> out ---- */
+
+  let ctx = null;
+  let input, toneFilter, volumeGain, noiseBuffer;
+
+  function toneHz() { return 500 * Math.pow(32, settings.tone); }  // 500 Hz to 16 kHz
+  function gainFor() { return 1.6 * settings.volume * settings.volume; } // squared: closer to perceived loudness
+
+  function ensureContext() {
+    // Creating a context before the first click or key press only earns a
+    // console warning; it would stay silent anyway.
+    if (!ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
+    return createContext();
+  }
+
+  function createContext() {
+    if (ctx || !AudioCtx) return ctx;
+
+    ctx = new AudioCtx({ latencyHint: 'interactive' });
+    toneFilter = ctx.createBiquadFilter();
+    toneFilter.type = 'lowpass';
+    toneFilter.Q.value = 0.5;
+    toneFilter.frequency.value = toneHz();
+    volumeGain = ctx.createGain();
+    volumeGain.gain.value = gainFor();
+    const limiter = ctx.createDynamicsCompressor();
+    input = toneFilter;
+    toneFilter.connect(volumeGain).connect(limiter).connect(ctx.destination);
+
+    noiseBuffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.8), ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  // Up to 20 cents either way, so repeats don't sound machine-stamped.
+  function vary() { return Math.pow(2, (Math.random() * 40 - 20) / 1200); }
+
+  function envelope(t, peak, attack, length) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    return g;
+  }
+
+  function tone(out, t, o) {
+    const osc = ctx.createOscillator();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.freq, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + o.length);
+    osc.connect(envelope(t, o.peak, o.attack || 0.002, o.length)).connect(out);
+    osc.start(t);
+    osc.stop(t + o.length + 0.02);
+  }
+
+  function noise(out, t, o) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = o.filter || 'bandpass';
+    filter.Q.value = o.q || 1;
+    filter.frequency.setValueAtTime(o.freq, t);
+    if (o.to) filter.frequency.exponentialRampToValueAtTime(o.to, t + o.length);
+    src.connect(filter).connect(envelope(t, o.peak, o.attack || 0.001, o.length)).connect(out);
+    src.start(t, Math.random() * 0.1, o.length + 0.02);
+  }
+
+  /* ---- The palette. v is this play's pitch variation. ---- */
+
+  const SOUNDS = {
+    press(out, t, v) {
+      noise(out, t, { freq: 1800 * v, q: 0.8, peak: 0.35, length: 0.014 });
+      tone(out, t, { type: 'triangle', freq: note(0, 3) * v, to: note(0, 3) * v * 0.82, peak: 0.4, length: 0.07 });
+    },
+    release(out, t, v) {
+      noise(out, t, { freq: 3200 * v, q: 0.8, peak: 0.2, length: 0.01 });
+      tone(out, t, { type: 'triangle', freq: note(4, 3) * v, peak: 0.26, length: 0.06 });
+    },
+    hover(out, t, v) {
+      tone(out, t, { freq: note(4, 4) * v, peak: 0.045, attack: 0.006, length: 0.05 });
+    },
+    card(out, t, v) {
+      noise(out, t, { freq: 1100 * v, q: 0.7, peak: 0.5, length: 0.04 });
+      noise(out, t + 0.012, { freq: 2600 * v, q: 0.6, peak: 0.12, length: 0.05 });
+      tone(out, t, { freq: note(0, 3) * v, to: note(0, 2) * v, peak: 0.22, length: 0.06 });
+    },
+    link(out, t, v) {
+      noise(out, t, { freq: 3000 * v, q: 1, peak: 0.12, length: 0.01 });
+      tone(out, t, { freq: note(5, 4) * v, peak: 0.14, length: 0.07 });
+    },
+    open(out, t, v) {
+      noise(out, t, { freq: 500 * v, to: 3200 * v, q: 1.4, peak: 0.22, attack: 0.05, length: 0.2 });
+      tone(out, t, { freq: note(0, 3) * v, to: note(4, 3) * v, peak: 0.1, attack: 0.04, length: 0.18 });
+    },
+    close(out, t, v) {
+      noise(out, t, { freq: 3000 * v, to: 450 * v, q: 1.4, peak: 0.2, attack: 0.02, length: 0.17 });
+      tone(out, t, { freq: note(4, 3) * v, to: note(0, 3) * v, peak: 0.1, attack: 0.02, length: 0.16 });
+    },
+    detent(out, t, v, opts) {
+      // A little under the CTA press: filters are clicked more often. The note
+      // rings long enough to be heard as a pitch, not just a tick.
+      noise(out, t, { freq: 4200 * v, q: 1.2, peak: 0.3, length: 0.01 });
+      tone(out, t, { type: 'triangle', freq: note(opts.note || 0, 4) * v, peak: 0.3, attack: 0.003, length: 0.12 });
+    },
+    page(out, t, v, opts) {
+      noise(out, t, { freq: 2600 * v, q: 1, peak: 0.12, length: 0.012 });
+      tone(out, t, { type: 'triangle', freq: note(opts.note || 0, 4) * v, peak: 0.2, attack: 0.003, length: 0.3 });
+    },
+    arrive(out, t, v) {
+      // Follows the page: in from the right, settling in the middle.
+      let dest = out;
+      if (ctx.createStereoPanner) {
+        dest = ctx.createStereoPanner();
+        dest.pan.setValueAtTime(0.8, t);
+        dest.pan.linearRampToValueAtTime(0, t + 0.5);
+        dest.connect(out);
+      }
+      noise(dest, t, { freq: 2200 * v, to: 600 * v, q: 0.9, peak: 0.16, attack: 0.14, length: 0.5 });
+    },
+    section(out, t, v) {
+      noise(out, t, { freq: 2400 * v, q: 1.2, peak: 0.07, length: 0.012 });
+      tone(out, t, { freq: note(1, 4) * v, peak: 0.03, length: 0.04 });
+    },
+    signature(out, t) {
+      // A, C#, E. No variation: the motif should be the same every time.
+      [0, 2, 4].forEach(function (step, i) {
+        tone(out, t + i * 0.085, { type: 'triangle', freq: note(step, 4), peak: 0.2, attack: 0.004, length: 0.32 });
+      });
+    }
+  };
+
+  /* ---- Playing ---- */
+
+  const lastPlayed = {};
+
+  function panFor(el) {
+    if (!el || !el.getBoundingClientRect) return 0;
+    const box = el.getBoundingClientRect();
+    const x = (box.left + box.width / 2) / window.innerWidth;
+    return Math.max(-1, Math.min(1, x * 2 - 1)) * 0.6;
+  }
+
+  function fire(name, opts) {
+    let out = input;
+    if (ctx.createStereoPanner) {
+      out = ctx.createStereoPanner();
+      out.pan.value = 'pan' in opts ? opts.pan : panFor(opts.el);
+      out.connect(input);
+    }
+    SOUNDS[name](out, ctx.currentTime + 0.002, opts.flat ? 1 : vary(), opts);
+  }
+
+  function play(name, opts) {
+    opts = opts || {};
+    if (!(on || preview) || !SOUNDS[name] || document.hidden || !ensureContext()) return;
+
+    const now = performance.now();
+    if (now - (lastPlayed[name] || -1e4) < (MIN_GAP_MS[name] || 0)) return;
+    lastPlayed[name] = now;
+
+    if (ctx.state === 'running') {
+      fire(name, opts);
+      return;
+    }
+    ctx.resume().then(function () {
+      if ((on || preview) && performance.now() - now < (name === 'arrive' ? ARRIVE_STALE_MS : STALE_MS)) fire(name, opts);
+    }, function () { /* still blocked; stay silent */ });
+  }
+
+  function pressAndRelease(opts) {
+    play('press', opts);
+    setTimeout(function () { play('release', opts); }, 70);
+  }
+
+  /* ---- On / off ---- */
+
+  function syncToggles() {
+    document.querySelectorAll('[data-sound-toggle]').forEach(function (el) {
+      const attr = el.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed';
+      el.setAttribute(attr, String(on));
+    });
+  }
+
+  function toggle(el) {
+    on = !on;
+    write(PREF_KEY, on ? 'on' : 'off');
+    syncToggles();
+    // Turning it on answers with the sound the CTAs will make.
+    if (on) pressAndRelease({ el: el });
+  }
+
+  function set(key, value) {
+    if (!(key in DEFAULTS)) return;
+    settings[key] = Math.max(0, Math.min(1, value));
+    if (!ctx) return;
+    volumeGain.gain.setTargetAtTime(gainFor(), ctx.currentTime, 0.01);
+    toneFilter.frequency.setTargetAtTime(toneHz(), ctx.currentTime, 0.01);
+  }
+
+  // Another tab, or a page restored from the back/forward cache.
+  function refresh() {
+    on = read(PREF_KEY) === 'on';
+    syncToggles();
+  }
+  window.addEventListener('storage', function (e) { if (e.key === PREF_KEY) refresh(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+
+  /* ---- Automatic sounds ----
+     A mouse sounds on pointerdown / pointerup. Touch and keyboard sound on
+     click instead, so a finger scrolling past a card stays silent. */
+
+  function resolve(target) {
+    if (!target || !target.closest) return null;
+    let el = target.closest('[data-sound]');
+    let name = el && el.getAttribute('data-sound');
+    // A control nested inside a [data-sound] element keeps its own sound.
+    const auto = AUTO.find(function (entry) { return target.closest(entry[0]); });
+    if (auto) {
+      const autoEl = target.closest(auto[0]);
+      if (!el || (el !== autoEl && el.contains(autoEl))) {
+        el = autoEl;
+        name = auto[1];
+      }
+    }
+    if (!el || el.disabled || el.matches('.nav-disabled, [aria-disabled="true"]')) return null;
+    if (name === 'open' && el.getAttribute('aria-expanded') === 'true') name = 'close';
+    const hit = { el: el, name: name };
+    if (name === 'page') hit.note = pageNote(el);
+    if (name === 'detent') {
+      const row = Array.from(el.parentElement.children);
+      hit.note = row.indexOf(el);
+      // First filter left, last one right. By place in the row, not on the screen,
+      // where the row sits too near the middle for the difference to be heard.
+      if (row.length > 1) hit.pan = FILTER_PAN * (2 * hit.note / (row.length - 1) - 1);
+    }
+    return hit;
+  }
+
+  let heldButton = null;
+  let soundedOnPress = false;
+
+  document.addEventListener('pointerdown', function (e) {
+    soundedOnPress = e.pointerType === 'mouse';
+    if (!soundedOnPress || e.button !== 0) return;
+    const hit = resolve(e.target);
+    if (!hit) return;
+    if (hit.name === 'button') {
+      heldButton = hit.el;
+      play('press', hit);
+    } else {
+      play(hit.name, hit);
+    }
+  }, true);
+
+  document.addEventListener('pointerup', function () {
+    if (heldButton) play('release', { el: heldButton });
+    heldButton = null;
+  }, true);
+  document.addEventListener('pointercancel', function () { heldButton = null; }, true);
+
+  document.addEventListener('click', function (e) {
+    // detail is 0 for a click made with the keyboard
+    if (soundedOnPress && e.detail !== 0) return;
+    const hit = resolve(e.target);
+    if (!hit) return;
+    if (hit.name === 'button') {
+      pressAndRelease(hit);
+    } else {
+      play(hit.name, hit);
+    }
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('[data-sound-toggle]');
+    if (btn) toggle(btn);
+  });
+
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'mouse' || !e.target.closest) return;
+    const el = e.target.closest('[data-hover]');
+    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+    play('hover', { el: el });
+  });
+
+  /* ---- Arriving on a page ----
+     A page's audio stops when it unloads, so the swish is played by the page
+     being opened. Browsers may refuse audio before a gesture there; then only
+     the note is heard. No swish under reduced motion, as nothing slides. */
+  const ARRIVE_KEY = 'sound-arrive';
+  const ARRIVE_MS = 3000;
+
+  document.addEventListener('click', function (e) {
+    const link = e.target.closest && e.target.closest('.navmenu a[href], .logo');
+    if (!link || !on || link.matches('.js-deck-egg')) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    try { sessionStorage.setItem(ARRIVE_KEY, Date.now()); } catch (err) { /* private mode */ }
+  }, true);
+
+  function playArrival() {
+    let left = 0;
+    try {
+      left = Number(sessionStorage.getItem(ARRIVE_KEY));
+      sessionStorage.removeItem(ARRIVE_KEY);
+    } catch (e) { /* private mode */ }
+    if (!on || !left || Date.now() - left > ARRIVE_MS) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (createContext()) play('arrive');
+  }
+
+  /* ---- Open and close ----
+     Follows the state rather than the click, so every way of closing sounds:
+     the button, Escape, a tap outside, a drag. */
+
+  function watchLightbox() {
+    let open = false;
+    new MutationObserver(function () {
+      const nowOpen = document.body.classList.contains('glightbox-open');
+      if (nowOpen === open) return;
+      open = nowOpen;
+      if (!open) return;
+      play('open');
+
+      // The body class goes only after the closing animation; the modal is
+      // marked as the closing starts.
+      const modal = document.querySelector('.glightbox-container');
+      if (!modal) return;
+      const closing = new MutationObserver(function () {
+        if (!modal.classList.contains('glightbox-closing')) return;
+        closing.disconnect();
+        play('close');
+      });
+      closing.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function watchMobileNav() {
+    const btn = document.querySelector('.mobile-nav-toggle');
+    if (!btn) return;
+    new MutationObserver(function () {
+      play(btn.getAttribute('aria-expanded') === 'true' ? 'open' : 'close', { el: btn });
+    }).observe(btn, { attributes: true, attributeFilter: ['aria-expanded'] });
+  }
+
+  watchLightbox();
+  // On load, because Lucide swaps the hamburger's <i> for an <svg> after this runs.
+  window.addEventListener('load', watchMobileNav);
+
+  syncToggles();
+  playArrival();
+
+  window.uiSound = {
+    play: play,
+    isOn: function () { return on; },
+    toggle: toggle,
+    get: function (key) { return settings[key]; },
+    set: set,
+    defaults: DEFAULTS
+  };
+})();

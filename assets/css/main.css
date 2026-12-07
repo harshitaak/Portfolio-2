@@ -31,7 +31,7 @@
   FLOATING UI
     Scroll Top Button
     Floating Back Button
-    Floating Dark Mode Toggle
+    Floating Dark Mode Toggle ........ .floating-tools, sound + theme in one pill
     Disable aos animation delay on mobile devices
 
   PAGE SECTIONS
@@ -55,6 +55,7 @@
   CHROME, CONTINUED
     Navbar Right Container
     Theme Toggle ..................... sun/moon icon button
+    Sound Toggle ..................... header, floating + mobile menu, behaviour in sound.js
 
   ANIMATIONS & UTILITIES
     .cloneable ....................... draw-line block + [draw-line-box]
@@ -1998,7 +1999,8 @@ ol li::marker {
 /*--------------------------------------------------------------
 # Floating Dark Mode Toggle
 --------------------------------------------------------------*/
-.floating-theme-toggle {
+/* Sound and theme share one surface, as .header-tools does in the header. */
+.floating-tools {
   position: fixed;
   visibility: hidden;
   opacity: 0;
@@ -2006,10 +2008,9 @@ ol li::marker {
   top: 16px;
   z-index: var(--z-float);
   background-color: var(--paper);
-  width: 44px;
-  aspect-ratio: 1/1;
+  height: 44px;
+  padding: 0 4px;
   border-radius: 50px;
-  border: 1px var(--ink);
   translate: 0 -80px;
   transition:
     translate 0.45s var(--ease-bounce-strong),
@@ -2020,7 +2021,20 @@ ol li::marker {
     background-color 0.4s var(--ease-smooth),
     border-color 0.4s var(--ease-smooth);
   box-shadow: var(--elevation-1);
+}
+
+.floating-theme-toggle {
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
+  transition: transform 0.35s var(--ease-snap);
+}
+
+.floating-theme-toggle:active {
+  transform: scale(0.94);
 }
 
 .floating-theme-toggle .sun-and-moon {
@@ -2044,8 +2058,7 @@ ol li::marker {
   transition: stroke 0.3s var(--ease-smooth);
 }
 
-.floating-theme-toggle:is(:hover, :focus-visible) {
-  background-color: var(--paper);
+.floating-tools:is(:hover, :focus-within) {
   transform: translateY(-4px);
   box-shadow: var(--elevation-2);
 }
@@ -2058,7 +2071,8 @@ ol li::marker {
   stroke: #f39c12;
 }
 
-.floating-theme-toggle.active {
+/* main.js puts .active on the theme toggle once the page is scrolled */
+.floating-tools:has(> .floating-theme-toggle.active) {
   visibility: visible;
   opacity: 1;
   translate: 0 0;
@@ -2125,7 +2139,7 @@ html:not(.light-mode) .floating-theme-toggle .sun-and-moon>.moon>circle {
 
   .scroll-top,
   .floating-back-button,
-  .floating-theme-toggle {
+  .floating-tools {
     translate: none;
     transition:
       opacity 0.2s linear,
@@ -2137,7 +2151,8 @@ html:not(.light-mode) .floating-theme-toggle .sun-and-moon>.moon>circle {
 
   .scroll-top:hover,
   .floating-back-button:is(:hover, :focus-visible),
-  .floating-theme-toggle:is(:hover, :focus-visible) {
+  .floating-tools:is(:hover, :focus-within),
+  .floating-theme-toggle:active {
     transform: none;
   }
 }
@@ -4096,7 +4111,7 @@ section,
 
 }
 
-/* Mobile: the same icon-only toggle the desktop uses, sitting in the navbar just
+/* Mobile: the same icon-only toggles the desktop uses, sitting in the navbar just
    left of the hamburger. .navbar-right reserves padding-right: 40px for the
    absolutely-positioned 32px hamburger, so this button lands in flow 8px to its
    left — 16px glyph to glyph, matching the navbar's 16px gap token. */
@@ -4142,18 +4157,37 @@ section,
   /* outline: 2px solid var(--color); */
 }
 
-/* Desktop: the header toggle borrows the .nav-pill treatment exactly — nothing
-   at rest, then the same raised surface, tint, lift and press as the pill, so
-   hovering it feels like the shadowy surface arriving on one more nav item. */
+/* Desktop: sound and theme share one surface, so the pair reads as a single
+   control. It is the .nav-pill treatment: the active item's surface at rest,
+   then the same lift and tint on hover. The buttons only press. */
 @media (min-width: 768px) {
-  .theme-toggle {
-    --size: 2.75rem;
-    background-color: transparent;
-    box-shadow: none;
+  .header-tools {
+    height: 44px;
+    padding: 0 4px;
+    border-radius: 45px;
+    background-color: var(--paper);
+    box-shadow:
+      var(--elevation-1),
+      inset 0 1px 0 color-mix(in srgb, var(--ink), transparent 88%);
     transition:
-      background-color 0.3s var(--ease-smooth),
+      background-color 0.4s var(--ease-smooth),
       box-shadow 0.25s var(--ease-smooth),
       transform 0.35s var(--ease-snap);
+  }
+
+  .header-tools:is(:hover, :focus-within) {
+    box-shadow:
+      var(--elevation-2),
+      inset 0 1px 0 color-mix(in srgb, var(--ink), transparent 88%);
+    transform: translateY(-1px);
+  }
+
+  .theme-toggle {
+    --size: 2.75rem;
+    inline-size: 40px;
+    aspect-ratio: auto;
+    background-color: transparent;
+    transition: transform 0.35s var(--ease-snap);
   }
 
   /* Keep the 20px glyph so the surface has the pill's breathing room. */
@@ -4163,26 +4197,15 @@ section,
   }
 
   .theme-toggle:is(:hover, :focus-visible) {
-    background-color: var(--paper);
-    box-shadow: var(--elevation-2);
-    transform: translateY(-1px);
-  }
-
-  /* Mirrors the pill's dark treatment: shadow plus a faint top highlight,
-     no fill tint (see html:not(.light-mode) .navmenu .nav-pill). */
-  html:not(.light-mode) .theme-toggle:is(:hover, :focus-visible) {
-    box-shadow:
-      var(--elevation-2),
-      inset 0 1px 0 color-mix(in srgb, var(--ink), transparent 88%);
+    background-color: transparent;
   }
 
   .theme-toggle:active {
-    box-shadow: var(--elevation-1);
-    transform: translateY(0) scale(0.94);
+    transform: scale(0.94);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .theme-toggle:is(:hover, :focus-visible),
+    .header-tools:is(:hover, :focus-within),
     .theme-toggle:active {
       transform: none;
     }
@@ -4275,6 +4298,66 @@ html:not(.light-mode) .sun-and-moon>.moon>circle {
   }
 }
 
+
+/*--------------------------------------------------------------
+# Sound Toggle
+--------------------------------------------------------------*/
+
+/* Built on .theme-toggle in the header and .floating-theme-toggle below it;
+   this only adds the icon. sound.js sets aria-pressed. */
+.sound-toggle {
+  color: color-mix(in srgb, var(--ink), var(--paper) 50%);
+}
+
+.sound-toggle:is(:hover, :focus-visible),
+.sound-toggle[aria-pressed="true"] {
+  color: var(--color);
+}
+
+.sound-toggle .lucide {
+  width: 20px;
+  height: 20px;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-toggle__off,
+.sound-toggle:not([aria-pressed="true"]) .sound-toggle__on {
+  display: none;
+}
+
+/* Mobile: the bar has no room for it, so it is a row in the menu sheet, set
+   like the links above it. The icon stands where their arrow does. */
+@media (max-width: 767px) {
+  .nav-sound {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--ink), transparent 90%);
+  }
+
+  .nav-sound .sound-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: var(--text-subtitle-font);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav-sound .sound-toggle .lucide {
+    opacity: 0.6;
+  }
+
+  .nav-sound .sound-toggle[aria-pressed="true"] .lucide {
+    color: var(--color);
+    opacity: 1;
+  }
+}
 
 .cloneable {
   padding: var(--section-padding) var(--container-padding);

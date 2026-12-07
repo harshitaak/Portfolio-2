@@ -96,31 +96,46 @@
             <li><a href="about.html" class="active">About</a></li>
             <li><a href="philosophy.html">Philosophy</a></li>
             <li><a href="projects.html">Projects</a></li>            
+            <li class="nav-sound d-md-none">
+              <button class="sound-toggle" type="button" data-sound-toggle title="Toggles sound" aria-pressed="false">
+                Sound
+                <i data-lucide="volume-2" class="sound-toggle__on"></i>
+                <i data-lucide="volume-x" class="sound-toggle__off"></i>
+              </button>
+            </li>
           </ul>
         </nav>
         
         <i class="mobile-nav-toggle d-md-none" data-lucide="menu" aria-label="Open menu"></i>
         
-        <!-- Theme toggle -->
-        <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto" aria-live="polite">
-          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
-            <mask class="moon" id="moon-mask">
-              <rect x="0" y="0" width="100%" height="100%" fill="white" />
-              <circle cx="24" cy="10" r="6" fill="black" />
-            </mask>
-            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
-            <g class="sun-beams">
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-              <line x1="1" y1="12" x2="3" y2="12" />
-              <line x1="21" y1="12" x2="23" y2="12" />
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-            </g>
-          </svg>
-        </button>
+        <div class="header-tools d-flex">
+          <!-- Sound toggle -->
+          <button class="theme-toggle sound-toggle d-none d-md-flex" type="button" data-sound-toggle title="Toggles sound" aria-label="Sound" aria-pressed="false">
+            <i data-lucide="volume-2" class="sound-toggle__on"></i>
+            <i data-lucide="volume-x" class="sound-toggle__off"></i>
+          </button>
+
+          <!-- Theme toggle -->
+          <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto" aria-live="polite">
+            <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+              <mask class="moon" id="moon-mask">
+                <rect x="0" y="0" width="100%" height="100%" fill="white" />
+                <circle cx="24" cy="10" r="6" fill="black" />
+              </mask>
+              <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+              <g class="sun-beams">
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </g>
+            </svg>
+          </button>
+        </div>
       </div>
 
     </div>
@@ -600,25 +615,32 @@
   <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i data-lucide="chevron-up"></i></a>
 
   <!-- Floating Dark Mode Toggle -->
-  <button id="floating-theme-toggle" class="floating-theme-toggle d-flex align-items-center justify-content-center" title="Toggle dark mode" aria-label="Toggle dark mode">
-    <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
-      <mask class="moon" id="floating-moon-mask">
-        <rect x="0" y="0" width="100%" height="100%" fill="white" />
-        <circle cx="24" cy="10" r="6" fill="black" />
-      </mask>
-      <circle class="sun" cx="12" cy="12" r="6" mask="url(#floating-moon-mask)" />
-      <g class="sun-beams">
-        <line x1="12" y1="1" x2="12" y2="3" />
-        <line x1="12" y1="21" x2="12" y2="23" />
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-        <line x1="1" y1="12" x2="3" y2="12" />
-        <line x1="21" y1="12" x2="23" y2="12" />
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-      </g>
-    </svg>
-  </button>
+  <div class="floating-tools d-flex">
+    <button class="floating-theme-toggle sound-toggle d-flex align-items-center justify-content-center" type="button" data-sound-toggle title="Toggles sound" aria-label="Sound" aria-pressed="false">
+      <i data-lucide="volume-2" class="sound-toggle__on"></i>
+      <i data-lucide="volume-x" class="sound-toggle__off"></i>
+    </button>
+
+    <button id="floating-theme-toggle" class="floating-theme-toggle d-flex align-items-center justify-content-center" title="Toggle dark mode" aria-label="Toggle dark mode">
+      <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+        <mask class="moon" id="floating-moon-mask">
+          <rect x="0" y="0" width="100%" height="100%" fill="white" />
+          <circle cx="24" cy="10" r="6" fill="black" />
+        </mask>
+        <circle class="sun" cx="12" cy="12" r="6" mask="url(#floating-moon-mask)" />
+        <g class="sun-beams">
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </g>
+      </svg>
+    </button>
+  </div>
 
 
   <!-- Vendor JS Files -->
@@ -626,6 +648,7 @@
 
   <!-- Main JS File -->
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/sound.js"></script>
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@1.31.0"></script>

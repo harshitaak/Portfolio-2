@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Scales</title>
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+  <style>
+    .scales {
+      max-width: 1120px;
+    }
+
+    .scales__lead {
+      font: var(--text-body-font);
+      max-width: var(--measure);
+    }
+
+    .scales__group {
+      font: var(--text-subtitle-font);
+      margin: 64px 0 16px;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 16px 48px;
+      align-items: center;
+      padding: 32px 0;
+      border-top: 1px solid color-mix(in srgb, var(--ink), transparent 80%);
+    }
+
+    .scale h2 {
+      font: var(--text-title-font);
+      font-family: var(--heading-font);
+      margin: 0;
+    }
+
+    .scale__mood {
+      font: var(--text-subtitle-font);
+      color: var(--color);
+      margin: 0 0 8px;
+    }
+
+    .scale__why {
+      font: var(--text-caption-font);
+      color: color-mix(in srgb, var(--ink), var(--paper) 25%);
+      margin: 0;
+    }
+
+    .scale__keys {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .key {
+      height: 56px;
+      padding: 0;
+      border: 1px solid color-mix(in srgb, var(--ink), transparent 85%);
+      border-radius: 8px;
+      background: none;
+      color: var(--ink);
+      font: var(--text-caption-font);
+      font-size: 14px;
+    }
+
+    .key.is-in {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--ink), var(--paper) 85%);
+      cursor: pointer;
+    }
+
+    .key.is-character {
+      background: var(--color-3);
+      color: var(--paper);
+    }
+
+    .key.is-in:hover {
+      background: color-mix(in srgb, var(--ink), var(--paper) 72%);
+    }
+
+    .key.is-character:hover {
+      background: color-mix(in srgb, var(--color-3), var(--ink) 20%);
+    }
+
+    .key.is-playing,
+    .key.is-playing:hover {
+      background: var(--color);
+      color: var(--paper);
+      transform: translateY(-4px);
+    }
+
+    .key:focus-visible {
+      outline: 2px solid var(--color);
+      outline-offset: 2px;
+    }
+
+    .scale__play {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .scales__swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: var(--color-3);
+    }
+
+    @media (max-width: 767px) {
+      .scale {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .scale__keys {
+        gap: 2px;
+      }
+
+      .key {
+        font-size: 12px;
+        border-radius: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .key.is-playing {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor"></div>
+
+  <main class="main">
+    <div class="container scales py-5">
+
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div>
+          <h1>Scales</h1>
+          <p class="scales__lead">Every scale here starts on A, like the site's sounds. A low A holds underneath while a scale plays, because a scale only has a mood in relation to its home note.</p>
+          <p class="scales__lead"><span class="scales__swatch" aria-hidden="true"></span> marks the note that gives a scale its character. Empty slots are notes outside the scale. Clicks plays every note in it as the site's filter click.</p>
+        </div>
+        <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto" aria-live="polite">
+          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+            <mask class="moon" id="moon-mask">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <circle cx="24" cy="10" r="6" fill="black" />
+            </mask>
+            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+            <g class="sun-beams">
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <h2 class="scales__group">The seven modes, brightest to darkest</h2>
+      <div id="modes"></div>
+
+      <h2 class="scales__group">Beyond the modes</h2>
+      <div id="others"></div>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // notes: [semitones above A, name]. character: the semitone that sets the mood.
+      // Every scale is complete: one of each letter, A to G.
+      var MODES = [
+        {
+          name: 'Lydian', mood: 'Wonder, dreamy, weightless',
+          why: 'Major with a raised 4th. The D# never settles, so it feels like looking up. Same notes as the thaat Kalyan.',
+          notes: [[0, 'A'], [2, 'B'], [4, 'C#'], [6, 'D#'], [7, 'E'], [9, 'F#'], [11, 'G#']],
+          character: 6
+        },
+        {
+          name: 'Ionian (major)', mood: 'Happy, clear, resolved',
+          why: 'The familiar major scale. Its G# leans hard into the home note, so phrases feel finished. Same notes as the thaat Bilawal.',
+          notes: [[0, 'A'], [2, 'B'], [4, 'C#'], [5, 'D'], [7, 'E'], [9, 'F#'], [11, 'G#']],
+          character: 11
+        },
+        {
+          name: 'Mixolydian', mood: 'Relaxed, earthy, confident',
+          why: 'Major with a lowered 7th. Without the pull of G#, it stays bright but unhurried, as in folk and rock. Same notes as the thaat Khamaj.',
+          notes: [[0, 'A'], [2, 'B'], [4, 'C#'], [5, 'D'], [7, 'E'], [9, 'F#'], [10, 'G']],
+          character: 10
+        },
+        {
+          name: 'Dorian', mood: 'Wistful but hopeful, cool',
+          why: 'Minor with a raised 6th. The F# lets some light into a minor scale. Same notes as the thaat Kafi.',
+          notes: [[0, 'A'], [2, 'B'], [3, 'C'], [5, 'D'], [7, 'E'], [9, 'F#'], [10, 'G']],
+          character: 9
+        },
+        {
+          name: 'Aeolian (natural minor)', mood: 'Sad, reflective, serious',
+          why: 'The familiar minor scale. The F sinks towards E, which gives it its sigh. Same notes as the thaat Asavari.',
+          notes: [[0, 'A'], [2, 'B'], [3, 'C'], [5, 'D'], [7, 'E'], [8, 'F'], [10, 'G']],
+          character: 8
+        },
+        {
+          name: 'Phrygian', mood: 'Tense, dark, intense',
+          why: 'Minor with a lowered 2nd. The Bb presses right against home, as in flamenco. Same notes as the thaat Bhairavi.',
+          notes: [[0, 'A'], [1, 'Bb'], [3, 'C'], [5, 'D'], [7, 'E'], [8, 'F'], [10, 'G']],
+          character: 1
+        },
+        {
+          name: 'Locrian', mood: 'Unstable, uneasy',
+          why: 'Phrygian with a lowered 5th. Even the note that normally supports home is gone, so nothing feels safe to rest on.',
+          notes: [[0, 'A'], [1, 'Bb'], [3, 'C'], [5, 'D'], [6, 'Eb'], [8, 'F'], [10, 'G']],
+          character: 6
+        }
+      ];
+
+      var OTHERS = [
+        {
+          name: 'Lydian dominant', mood: 'Playful, bright, mischievous',
+          why: 'Lydian with a lowered 7th. Lydian wonder over an earthy Mixolydian base, common in film comedy and cartoons.',
+          notes: [[0, 'A'], [2, 'B'], [4, 'C#'], [6, 'D#'], [7, 'E'], [9, 'F#'], [10, 'G']],
+          character: 6
+        },
+        {
+          name: 'Melodic minor', mood: 'Mysterious, elegant, restless',
+          why: 'A minor 3rd with everything above it major. It starts sad and ends bright, so it never sits in one mood.',
+          notes: [[0, 'A'], [2, 'B'], [3, 'C'], [5, 'D'], [7, 'E'], [9, 'F#'], [11, 'G#']],
+          character: 11
+        },
+        {
+          name: 'Harmonic minor', mood: 'Dramatic, longing, ornate',
+          why: 'Natural minor with a raised 7th. The wide leap from F to G# is the drama. Same notes as the raga Kirwani.',
+          notes: [[0, 'A'], [2, 'B'], [3, 'C'], [5, 'D'], [7, 'E'], [8, 'F'], [11, 'G#']],
+          character: 11
+        },
+        {
+          name: 'Phrygian dominant', mood: 'Fiery, passionate, ancient',
+          why: 'Phrygian with a raised 3rd. The leap from Bb to C# is the sound of flamenco and much Middle Eastern music.',
+          notes: [[0, 'A'], [1, 'Bb'], [4, 'C#'], [5, 'D'], [7, 'E'], [8, 'F'], [10, 'G']],
+          character: 4
+        },
+        {
+          name: 'Double harmonic', mood: 'Solemn, devotional, intense',
+          why: 'Two wide leaps, each beside a half step. Same notes as the thaat Bhairav, heard at dawn.',
+          notes: [[0, 'A'], [1, 'Bb'], [4, 'C#'], [5, 'D'], [7, 'E'], [8, 'F'], [11, 'G#']],
+          character: 1
+        }
+      ];
+
+      /* ---- Sound. Its own small synth: sound.js has one fixed scale, and its
+         30 ms clicks are too short to carry a mood on their own. ---- */
+
+      var ctx, master, hiss;
+      var playing = null;   // what to stop when something else starts
+
+      function audio() {
+        if (!ctx) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          master = ctx.createGain();
+          master.gain.value = 0.5;
+          var limiter = ctx.createDynamicsCompressor();
+          master.connect(limiter);
+          limiter.connect(ctx.destination);
+          hiss = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.05), ctx.sampleRate);
+          var d = hiss.getChannelData(0);
+          for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        return ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+      }
+
+      function hz(semitones) { return 220 * Math.pow(2, semitones / 12); } // from A3
+
+      function pluck(out, t, semitones, length) {
+        [['triangle', 1, 0.34], ['sine', 2, 0.08]].forEach(function (part) {
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = part[0];
+          osc.frequency.value = hz(semitones) * part[1];
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(part[2], t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+          osc.connect(g).connect(out);
+          osc.start(t);
+          osc.stop(t + length + 0.02);
+        });
+      }
+
+      // The site's filter click ("detent" in sound.js), an octave above the plucks.
+      function click(out, t, semitones) {
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = hz(semitones + 12);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+        osc.connect(g).connect(out);
+        osc.start(t);
+        osc.stop(t + 0.05);
+
+        var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), n = ctx.createGain();
+        src.buffer = hiss;
+        f.type = 'bandpass';
+        f.frequency.value = 4200;
+        f.Q.value = 1.2;
+        n.gain.setValueAtTime(0.38, t);
+        n.gain.exponentialRampToValueAtTime(0.0001, t + 0.008);
+        src.connect(f).connect(n).connect(out);
+        src.start(t, 0, 0.02);
+      }
+
+      function drone(out, t, length) {
+        [[-12, 0.16], [0, 0.05]].forEach(function (part) {
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = hz(part[0]);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(part[1], t + 0.4);
+          g.gain.setValueAtTime(part[1], t + length - 0.9);
+          g.gain.linearRampToValueAtTime(0.0001, t + length);
+          osc.connect(g).connect(out);
+          osc.start(t);
+          osc.stop(t + length + 0.05);
+        });
+      }
+
+      function stop() {
+        if (!playing) return;
+        playing.timers.forEach(clearTimeout);
+        playing.out.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+        var old = playing.out;
+        setTimeout(function () { old.disconnect(); }, 300);
+        document.querySelectorAll('.key.is-playing').forEach(function (k) { k.classList.remove('is-playing'); });
+        playing = null;
+      }
+
+      function light(key, ms) {
+        key.classList.add('is-playing');
+        playing.timers.push(setTimeout(function () { key.classList.remove('is-playing'); }, ms));
+      }
+
+      // steps: [{ semitones, at, length, key }], sounded by fn(out, t, semitones, length)
+      function run(steps, fn, droneLength) {
+        stop();
+        audio().then(function () {
+          stop(); // a second click can land while the context wakes
+          var out = ctx.createGain();
+          out.connect(master);
+          playing = { out: out, timers: [] };
+          var t0 = ctx.currentTime + 0.05;
+          if (droneLength) drone(out, t0, droneLength);
+          steps.forEach(function (s) {
+            fn(out, t0 + s.at, s.semitones, s.length);
+            playing.timers.push(setTimeout(function () { light(s.key, Math.min(s.length, 0.4) * 1000); }, (s.at + 0.05) * 1000));
+          });
+        });
+      }
+
+      /* ---- Rows ---- */
+
+      function makeButton(label) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-fly btn-fly--outline';
+        b.innerHTML = '<span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">' + label + '</span>';
+        return b;
+      }
+
+      function addText(parent, tag, className, text) {
+        var el = document.createElement(tag);
+        if (className) el.className = className;
+        el.textContent = text;
+        parent.appendChild(el);
+      }
+
+      function row(scale) {
+        var el = document.createElement('div');
+        el.className = 'scale';
+
+        var text = document.createElement('div');
+        addText(text, 'h2', '', scale.name);
+        addText(text, 'p', 'scale__mood', scale.mood);
+        addText(text, 'p', 'scale__why', scale.why);
+        el.appendChild(text);
+
+        var live = document.createElement('div');
+        var keys = document.createElement('div');
+        keys.className = 'scale__keys';
+        var names = {};
+        scale.notes.forEach(function (n) { names[n[0]] = n[1]; });
+        names[12] = 'A';
+        var keyOf = {};
+        for (var s = 0; s <= 12; s++) {
+          (function (s) {
+            var inScale = s in names;
+            var k = document.createElement(inScale ? 'button' : 'span');
+            k.className = 'key' + (inScale ? ' is-in' : '') + (s === scale.character ? ' is-character' : '');
+            if (inScale) {
+              k.type = 'button';
+              k.textContent = names[s];
+              k.addEventListener('click', function () {
+                run([{ semitones: s, at: 0, length: 1.2, key: k }], pluck);
+              });
+            }
+            keys.appendChild(k);
+            keyOf[s] = k;
+          })(s);
+        }
+        live.appendChild(keys);
+
+        var buttons = document.createElement('div');
+        buttons.className = 'scale__play';
+
+        // Up, pause at the top, back down to home.
+        var playScale = makeButton('Scale');
+        playScale.addEventListener('click', function () {
+          var up = scale.notes.map(function (n) { return n[0]; }).concat(12);
+          var line = up.concat(up.slice(0, -1).reverse());
+          var steps = [], at = 0.5;
+          line.forEach(function (s, i) {
+            var held = s === 12 || s === scale.character || i === line.length - 1;
+            steps.push({ semitones: s, at: at, length: held ? 1.4 : 0.9, key: keyOf[s] });
+            at += held ? 0.62 : 0.36;
+          });
+          run(steps, pluck, at + 1.4);
+        });
+        buttons.appendChild(playScale);
+
+        var playClicks = makeButton('Clicks');
+        playClicks.addEventListener('click', function () {
+          run(scale.notes.map(function (n) { return n[0]; }).concat(12).map(function (s, i) {
+            return { semitones: s, at: i * 0.32, length: 0.2, key: keyOf[s] };
+          }), click);
+        });
+        buttons.appendChild(playClicks);
+
+        live.appendChild(buttons);
+        el.appendChild(live);
+        return el;
+      }
+
+      MODES.forEach(function (s) { document.getElementById('modes').appendChild(row(s)); });
+      OTHERS.forEach(function (s) { document.getElementById('others').appendChild(row(s)); });
+    })();
+  </script>
+
+  <script src="../../assets/js/main.js"></script>
+  <script src="https://unpkg.com/lucide@1.31.0"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

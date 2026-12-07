@@ -1,0 +1,331 @@
+/*--------------------------------------------------------------
+# Physical Controls
+  Knob, fader, toggle switch and guarded button. Behaviour: controls.js.
+  --at (0 to 1) is where the moving part is drawn; a spring drives it.
+--------------------------------------------------------------*/
+.control-panel {
+  --control-face: color-mix(in srgb, var(--ink), var(--paper) 92%);
+  --control-line: color-mix(in srgb, var(--ink), transparent 70%);
+  --control-edge: inset 0 1px 0 color-mix(in srgb, var(--ink), transparent 80%);
+  --control-well: inset 0 1px 3px oklch(from var(--shadow-color) l c h / 0.4);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--control-line);
+  border-radius: 16px;
+  overflow: clip;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.control__label {
+  font: var(--text-subtitle-font);
+}
+
+.control__stage {
+  display: grid;
+  place-items: center;
+  height: 208px;
+}
+
+.control__value {
+  font: var(--text-title-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.control__hint {
+  font: var(--text-caption-font);
+  color: color-mix(in srgb, var(--ink), var(--paper) 30%);
+  max-width: 22ch;
+  margin: 0;
+}
+
+.control-panel__note {
+  font: var(--text-caption-font);
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+.control-panel :focus-visible {
+  outline: 2px solid var(--color);
+  outline-offset: 6px;
+}
+
+.knob,
+.fader {
+  position: relative;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Knob */
+.knob {
+  width: 144px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.knob__scale {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.knob__scale line {
+  stroke: var(--control-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.2s var(--ease-smooth);
+}
+
+.knob__scale line.is-lit {
+  stroke: var(--color);
+}
+
+.knob__cap {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: var(--control-face);
+  box-shadow: var(--elevation-3), var(--control-edge);
+  transition: box-shadow 0.2s var(--ease-smooth), background-color 0.4s var(--ease-smooth);
+}
+
+.knob.is-held .knob__cap {
+  box-shadow: var(--elevation-2), var(--control-edge);
+}
+
+.knob__pointer {
+  position: absolute;
+  inset: 22px;
+  transform: rotate(calc(-135deg + 270deg * var(--at, 0)));
+}
+
+.knob__pointer::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 4px;
+  height: 20px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+/* Fader: the cap travels 144px, which controls.js uses to track the hand 1:1 */
+.fader {
+  --travel: 144px;
+  width: 104px;
+  height: calc(var(--travel) + 40px);
+}
+
+.fader__track {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 6px;
+  height: var(--travel);
+  margin-left: -3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink), var(--paper) 80%);
+  box-shadow: var(--control-well);
+}
+
+.fader__mark {
+  position: absolute;
+  left: -38px;
+  bottom: calc(100% * var(--mark));
+  width: 12px;
+  height: 2px;
+  margin-bottom: -1px;
+  border-radius: 1px;
+  background: var(--control-line);
+  transition: background-color 0.2s var(--ease-smooth);
+}
+
+.fader__mark.is-lit {
+  background: var(--color);
+}
+
+.fader__cap {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border-radius: 8px;
+  background: var(--control-face);
+  box-shadow: var(--elevation-3), var(--control-edge);
+  transform: translateY(calc(-1 * var(--travel) * var(--at, 0)));
+  transition: box-shadow 0.2s var(--ease-smooth), background-color 0.4s var(--ease-smooth);
+}
+
+.fader__cap::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 8px auto;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.fader.is-held .fader__cap {
+  box-shadow: var(--elevation-2), var(--control-edge);
+}
+
+/* Toggle switch: the lever flips through its own foreshortening */
+.toggle-switch {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--control-face);
+  box-shadow: var(--elevation-2), var(--control-edge);
+  cursor: pointer;
+}
+
+.toggle-switch::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink), var(--paper) 80%);
+  box-shadow: var(--control-well);
+}
+
+.toggle-switch__lever {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 18px;
+  height: 56px;
+  margin-left: -9px;
+  border-radius: 9px 9px 6px 6px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--ink), var(--paper) 55%), var(--ink));
+  transform-origin: 50% 100%;
+  transform: scaleY(-1);
+  transition: transform 0.28s var(--ease-bounce-strong);
+}
+
+.toggle-switch[aria-checked="true"] .toggle-switch__lever {
+  transform: scaleY(1);
+  background: linear-gradient(to top, color-mix(in srgb, var(--color), var(--paper) 45%), var(--color));
+}
+
+.toggle-switch:active .toggle-switch__lever {
+  transform: scaleY(-0.8);
+}
+
+.toggle-switch[aria-checked="true"]:active .toggle-switch__lever {
+  transform: scaleY(0.8);
+}
+
+.control:has(.toggle-switch[aria-checked="true"]) .is-off,
+.control:has(.toggle-switch:not([aria-checked="true"])) .is-on {
+  display: none;
+}
+
+/* Guarded button: the hinged cover has to come up before the button can go down */
+.guard {
+  position: relative;
+  /* Headroom for the raised cover */
+  margin-top: 32px;
+  width: 104px;
+  height: 104px;
+  perspective: 480px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink), var(--paper) 88%);
+  box-shadow: var(--control-well);
+}
+
+.guard__button {
+  position: absolute;
+  inset: 22px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--color-2);
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--color-2), var(--shadow-color) 45%),
+    0 8px 12px oklch(from var(--shadow-color) l c h / 0.35);
+  transform: translateY(-3px);
+  transition:
+    transform 0.08s var(--ease-snap),
+    box-shadow 0.08s var(--ease-snap);
+  cursor: pointer;
+}
+
+.guard__button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-2), var(--shadow-color) 45%),
+    0 2px 4px oklch(from var(--shadow-color) l c h / 0.35);
+}
+
+.guard__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink), transparent 55%);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink), transparent 78%);
+  box-shadow: var(--elevation-2), var(--control-edge);
+  transform-origin: 50% 0;
+  transition: transform 0.22s var(--ease-smooth);
+  cursor: pointer;
+}
+
+/* The lip you lift it by */
+.guard__cover::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 32px;
+  height: 4px;
+  margin-left: -16px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.guard__cover:is(:hover, :focus-visible) {
+  transform: rotateX(14deg);
+}
+
+.guard.is-open .guard__cover {
+  transform: rotateX(112deg);
+  transition: transform 0.45s var(--ease-bounce-strong);
+}
+
+@media (max-width: 991px) {
+  .control-panel {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .control {
+    padding: 24px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle-switch__lever,
+  .guard__cover,
+  .guard.is-open .guard__cover,
+  .guard__button {
+    transition: none;
+  }
+}

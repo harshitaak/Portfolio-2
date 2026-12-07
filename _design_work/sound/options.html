@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-sound-preview>
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Sound options</title>
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+  <link href="../../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <style>
+    .options {
+      max-width: 1040px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 32px;
+      align-items: center;
+      padding: 32px 0;
+      border-top: 1px solid color-mix(in srgb, var(--ink), transparent 80%);
+    }
+
+    .option h2 {
+      font: var(--text-title-font);
+      font-family: var(--heading-font);
+      margin: 0 0 4px;
+    }
+
+    .option p {
+      font: var(--text-caption-font);
+      color: color-mix(in srgb, var(--ink), var(--paper) 25%);
+      margin: 0;
+    }
+
+    .option__live {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    /* The whole row, so the three buttons sit far apart */
+    .option--wide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .option--wide .option__live {
+      justify-content: space-between;
+    }
+
+    /* Standalone demos, so the site's own spacing around these isn't wanted */
+    .portfolio.option {
+      overflow: visible;
+    }
+
+    .option .portfolio-filters {
+      margin: 0 !important;
+      justify-content: flex-start !important;
+    }
+
+    .option .portfolio-link,
+    .option .thumb {
+      display: block;
+      width: 260px;
+    }
+
+    .option .thumb img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .option__text {
+      font: var(--text-body-font) !important;
+      color: var(--ink) !important;
+    }
+
+    @media (max-width: 767px) {
+      .option {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor"></div>
+
+  <main class="main">
+    <div class="container options py-5">
+
+      <div class="d-flex align-items-start justify-content-between gap-3 mb-5">
+        <div>
+          <h1>Sound options</h1>
+          <p class="option__text mb-0">The ones marked are on the site. Try each of these the way a visitor would.</p>
+        </div>
+        <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto"
+          aria-live="polite">
+          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+            <mask class="moon" id="moon-mask">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <circle cx="24" cy="10" r="6" fill="black" />
+            </mask>
+            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+            <g class="sun-beams">
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>CTA press and release</h2>
+          <p>On the site now. A low tone as the button goes down, a higher one as it comes up. Hold it to hear the two parts.</p>
+        </div>
+        <div class="option__live">
+          <a href="#" class="btn-fly"><span class="btn-fly-icon"><i data-lucide="hammer"></i></span><span class="btn-fly-label">Digital tools?</span></a>
+          <a href="#" class="btn-fly btn-fly--outline"><span class="btn-fly-icon"><i data-lucide="calendar"></i></span><span class="btn-fly-label">Let's meet</span></a>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>CTA hover tone</h2>
+          <p>A faint note as the pointer arrives, before the press.</p>
+        </div>
+        <div class="option__live">
+          <a href="#" class="btn-fly" data-hover><span class="btn-fly-icon"><i data-lucide="mail"></i></span><span class="btn-fly-label">Let's Talk</span></a>
+        </div>
+      </div>
+
+      <div class="option portfolio">
+        <div>
+          <h2>Card tap</h2>
+          <p>On the site now. Paper, for opening a project.</p>
+        </div>
+        <div class="option__live">
+          <a href="#" class="text-decoration-none portfolio-link" data-sound="card">
+            <div class="portfolio-content">
+              <img src="../../assets/img/Aquata/Cover.jpg" class="img-fluid" alt="Aquata data platform UI">
+              <div class="portfolio-info"><h4>With Arcesium</h4><p>A data transformation tool</p></div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>Link tick</h2>
+          <p>Light and short, for links in text and the nav.</p>
+        </div>
+        <div class="option__live">
+          <p class="option__text">After making a <a href="#" data-sound="link">data platform</a> and a <a href="#" data-sound="link">food truck</a>.</p>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>Open and close</h2>
+          <p>On the site now. A rising swish and a falling one, for images and the mobile menu. Open the image, then close it.</p>
+        </div>
+        <div class="option__live">
+          <a href="../../assets/img/Doodles/Chunk 1/1.jpg" class="glightbox thumb"><img src="../../assets/img/Doodles/Chunk 1/1.jpg" alt="Doodle"></a>
+        </div>
+      </div>
+
+      <div class="option portfolio">
+        <div>
+          <h2>Filter steps</h2>
+          <p>On the site now. A small click, one note higher for each filter along the row, moving from left to right.</p>
+        </div>
+        <div class="option__live">
+          <ul class="portfolio-filters" data-cursor>
+            <li class="filter-active">All</li>
+            <li>Digital</li>
+            <li>Furniture</li>
+            <li>Visual</li>
+            <li>Art</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>Page change</h2>
+          <p>On the site now. Each page has its own note, up the scale along the nav, then a swish as the page slides in.</p>
+        </div>
+        <div class="option__live">
+          <button type="button" class="btn-fly btn-fly--outline" data-sound="none" data-page-note="0"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Home</span></button>
+          <button type="button" class="btn-fly btn-fly--outline" data-sound="none" data-page-note="1"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">About</span></button>
+          <button type="button" class="btn-fly btn-fly--outline" data-sound="none" data-page-note="2"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Philosophy</span></button>
+          <button type="button" class="btn-fly btn-fly--outline" data-sound="none" data-page-note="3"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Projects</span></button>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>Section tick</h2>
+          <p>Very faint, as each section of a case study scrolls into view.</p>
+        </div>
+        <div class="option__live">
+          <button type="button" class="btn-fly btn-fly--outline" data-sound="section"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Play</span></button>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>Signature</h2>
+          <p>Three rising notes, for rare moments such as turning sound on or unlocking the slides.</p>
+        </div>
+        <div class="option__live">
+          <button type="button" class="btn-fly btn-fly--outline" data-sound="signature"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Play</span></button>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h2>Pitch variation</h2>
+          <p>On the site now. Each press is slightly different, so repeats don't tire. Click each one several times to compare.</p>
+        </div>
+        <div class="option__live">
+          <button type="button" class="btn-fly"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Varied</span></button>
+          <button type="button" class="btn-fly btn-fly--outline" data-sound="none" data-flat><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Identical</span></button>
+        </div>
+      </div>
+
+      <div class="option option--wide">
+        <div>
+          <h2>Stereo position</h2>
+          <p>On the site now. A sound comes from where its button sits. Clearest on headphones.</p>
+        </div>
+        <div class="option__live">
+          <button type="button" class="btn-fly btn-fly--outline"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Left</span></button>
+          <button type="button" class="btn-fly btn-fly--outline"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Middle</span></button>
+          <button type="button" class="btn-fly btn-fly--outline"><span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label">Right</span></button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/sound.js"></script>
+  <script>
+    // Demo links go nowhere.
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('a[href="#"]')) e.preventDefault();
+    });
+
+    // Filters: only the highlight. The sound comes from sound.js, as on the site.
+    document.querySelectorAll('.portfolio-filters').forEach(function (list) {
+      var items = Array.from(list.children);
+      items.forEach(function (li) {
+        li.addEventListener('click', function () {
+          items.forEach(function (other) { other.classList.toggle('filter-active', other === li); });
+        });
+      });
+    });
+
+    // Page change: the note, then the swish the next page would play.
+    document.querySelectorAll('[data-page-note]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        uiSound.play('page', { el: btn, note: Number(btn.dataset.pageNote) });
+        setTimeout(function () { uiSound.play('arrive'); }, 120);
+      });
+    });
+
+    // Press and release without the pitch variation.
+    document.querySelectorAll('[data-flat]').forEach(function (btn) {
+      btn.addEventListener('pointerdown', function () { uiSound.play('press', { el: btn, flat: true }); });
+      btn.addEventListener('pointerup', function () { uiSound.play('release', { el: btn, flat: true }); });
+    });
+  </script>
+  <script src="https://unpkg.com/lucide@1.31.0"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>
