@@ -10,6 +10,7 @@
                                  close. Each filter is a step of the scale above the last,
                                  and the row pans from left to right.
     .navmenu a, .logo            each page has its own note, then a swish as it slides in
+    #floating-back-button        a swish heading off to the left, then the arrival swish
     #theme-toggle,               a light switch click, its thump higher for light and
     #floating-theme-toggle       lower for dark
     .scroll-top                  a soft rise as it is pressed, a landing note at the top
@@ -56,7 +57,8 @@
     ['.btn-fly', 'button'],
     ['.portfolio-link', 'card'],
     ['.portfolio-filters li', 'detent'],
-    ['.navmenu a[href], .logo', 'page']
+    ['.navmenu a[href], .logo', 'page'],
+    ['#floating-back-button', 'back']
   ];
 
   // How far out the first and last filters sit, where 1 is one speaker only.
@@ -202,6 +204,19 @@
     page(out, t, v, opts) {
       noise(out, t, { freq: 2600 * v, q: 1, peak: 0.12, length: 0.012 });
       tone(out, t, { type: 'triangle', freq: note(opts.note || 0, 4) * v, peak: 0.2, attack: 0.003, length: 0.3 });
+    },
+    back(out, t, v) {
+      // Leaving the way the button points: from the middle out to the left,
+      // on A4, the note the home page has.
+      let dest = out;
+      if (ctx.createStereoPanner) {
+        dest = ctx.createStereoPanner();
+        dest.pan.setValueAtTime(0, t);
+        dest.pan.linearRampToValueAtTime(-0.8, t + 0.25);
+        dest.connect(out);
+      }
+      noise(dest, t, { freq: 2200 * v, to: 800 * v, q: 0.9, peak: 0.25, attack: 0.03, length: 0.25 });
+      tone(out, t, { type: 'triangle', freq: note(0, 4) * v, peak: 0.2, attack: 0.003, length: 0.2 });
     },
     arrive(out, t, v) {
       // Follows the page: in from the right, settling in the middle.
@@ -419,7 +434,7 @@
   const ARRIVE_MS = 3000;
 
   document.addEventListener('click', function (e) {
-    const link = e.target.closest && e.target.closest('.navmenu a[href], .logo');
+    const link = e.target.closest && e.target.closest('.navmenu a[href], .logo, #floating-back-button');
     if (!link || !on || link.matches('.js-deck-egg')) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     try { sessionStorage.setItem(ARRIVE_KEY, Date.now()); } catch (err) { /* private mode */ }
@@ -435,6 +450,9 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (createContext()) play('arrive');
   }
+  // Going back usually restores the page from the back/forward cache, where
+  // no script runs again, so the arrival is played from here too.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) playArrival(); });
 
   /* ---- Open and close ----
      Follows the state rather than the click, so every way of closing sounds:
