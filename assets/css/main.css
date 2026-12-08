@@ -39,7 +39,7 @@
     Global Sections .................. shared section padding
     Global Section Titles
     Hero Section ..................... copy, big text band, floating cards
-    About Section .................... incl. .design-tiers staircase
+    About Section .................... incl. .design-tiers rings
     Interests Section
     Testimonials Section
     Resume Section
@@ -3085,23 +3085,73 @@ section,
   transform: translateY(-4px) !important;
 }
 
-/* Design tiers: six steps climbing left to right, designers standing on each.
-   The staircase is row 1 at every width. From 992px the text sits on and under
-   each step; below that it becomes a numbered list under the staircase. */
+/* Design tiers: six paper discs stacked like coasters, each tier laid on the
+   one that takes it in, with a dot per designer. Discs are nested, so lifting
+   one carries every tier inside it. The tiers list is a stack of cards under
+   the discs, and beside them from 992px. Hovering a disc or its card lifts
+   both; nothing changes colour, only shadow and height. */
+.design-tiers {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  /* a catch of light along the top edge of every disc and card */
+  --tier-edge: inset 0 1px 0 oklch(100% 0 0 / 0.08);
+}
+
+.design-tiers__rings {
+  width: 100%;
+  max-width: 30rem;
+  justify-self: center;
+}
+
+.design-tiers__ring {
+  display: grid;
+  place-items: center;
+  width: calc(var(--tier) / (var(--tier) + 1) * 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--elevation-2), var(--tier-edge);
+  /* translate, not transform: db-pop holds transform once it has played */
+  transition: translate 0.3s ease, box-shadow 0.3s ease;
+}
+
+.design-tiers__rings > .design-tiers__ring {
+  width: 100%;
+}
+
+.design-tiers__ring > * {
+  grid-area: 1 / 1;
+}
+
+.design-tiers__ring > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.design-tiers__dots {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.design-tiers__ring text {
+  font: var(--text-subtitle-font);
+  font-size: 26px;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
 .design-tiers__steps {
-  --rise: 1.5rem;
   --db-step: 200ms;
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  column-gap: 4px;
-}
-
-.design-tier {
-  --height: calc((var(--step) + 1) * var(--rise));
-  display: contents;
+  gap: 0.75rem;
 }
 
 .design-tier h3 {
@@ -3111,142 +3161,100 @@ section,
 
 .design-tier p {
   font: var(--text-caption-font);
+  margin: 0;
 }
 
-.design-tier .design-tier__focus {
+.design-tier .design-tier__focus,
+.design-tier__radius::before,
+.design-tier__text::before,
+.design-tiers figcaption {
   color: color-mix(in oklch, var(--ink) 75%, transparent);
+}
+
+.design-tier__focus {
   text-wrap: pretty;
 }
 
-.design-tier__step,
-.design-tier__dots {
-  grid-row: 1;
-  grid-column: calc(var(--step) + 1);
-  align-self: end;
+.design-tier__text {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: 0.25rem 0.5rem;
+  align-items: baseline;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--elevation-1), var(--tier-edge);
+  transition: translate 0.3s ease, box-shadow 0.3s ease;
 }
 
-.design-tier__step {
-  height: var(--height);
-  background: color-mix(in oklch, var(--ink) 8%, transparent);
-  /* the only colour: a thin edge along the top of the step */
-  box-shadow: inset 0 3px 0 var(--color);
+/* The disc under the pointer, or the disc whose card is hovered, lifts, and
+   the card of the hovered disc lifts with it. A disc's own face (its svg) is
+   only hovered outside the smaller disc on top, and :has() can't nest. */
+.design-tiers__ring:has(> svg:hover),
+.design-tiers:has(.design-tier[data-tier="1"]:hover) .design-tiers__ring[data-tier="1"],
+.design-tiers:has(.design-tier[data-tier="2"]:hover) .design-tiers__ring[data-tier="2"],
+.design-tiers:has(.design-tier[data-tier="3"]:hover) .design-tiers__ring[data-tier="3"],
+.design-tiers:has(.design-tier[data-tier="4"]:hover) .design-tiers__ring[data-tier="4"],
+.design-tiers:has(.design-tier[data-tier="5"]:hover) .design-tiers__ring[data-tier="5"],
+.design-tiers:has(.design-tier[data-tier="6"]:hover) .design-tiers__ring[data-tier="6"],
+.design-tier:hover .design-tier__text,
+.design-tiers:has(.design-tiers__ring[data-tier="1"] > svg:hover) .design-tier[data-tier="1"] .design-tier__text,
+.design-tiers:has(.design-tiers__ring[data-tier="2"] > svg:hover) .design-tier[data-tier="2"] .design-tier__text,
+.design-tiers:has(.design-tiers__ring[data-tier="3"] > svg:hover) .design-tier[data-tier="3"] .design-tier__text,
+.design-tiers:has(.design-tiers__ring[data-tier="4"] > svg:hover) .design-tier[data-tier="4"] .design-tier__text,
+.design-tiers:has(.design-tiers__ring[data-tier="5"] > svg:hover) .design-tier[data-tier="5"] .design-tier__text,
+.design-tiers:has(.design-tiers__ring[data-tier="6"] > svg:hover) .design-tier[data-tier="6"] .design-tier__text {
+  translate: 0 -4px;
+  box-shadow: var(--elevation-3), var(--tier-edge);
 }
 
-.design-tier__dots {
-  width: 100%;
-  max-width: 100px;
-  margin-bottom: calc(var(--height) + 0.5rem);
-  justify-self: center;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 6.5;
-  stroke-linecap: round;
+.design-tier__text::before {
+  /* number each tier from its --step */
+  counter-reset: tier calc(var(--step) + 1);
+  content: counter(tier);
+  font: var(--text-subtitle-font);
+}
+
+.design-tier__about {
+  display: contents;
+}
+
+.design-tier .design-tier__count {
+  grid-area: 1 / 3;
+  text-align: end;
+}
+
+.design-tier__focus,
+.design-tier__radius {
+  grid-column: 2 / -1;
+}
+
+.design-tier__radius::before {
+  content: "Radius: ";
 }
 
 .design-tiers figcaption {
   font: var(--text-caption-font);
-  color: color-mix(in oklch, var(--ink) 75%, transparent);
-  margin-top: 2rem;
 }
 
-@media (max-width: 991px) {
-  .design-tier__step {
-    display: grid;
-    place-items: center;
-    font: var(--text-caption-font);
-  }
-
-  .design-tier__step::before,
-  .design-tier__text::before {
-    /* counters skip the display: contents <li>, so number from --step */
-    counter-reset: tier calc(var(--step) + 1);
-    content: counter(tier);
-  }
-
-  .design-tier__text {
-    grid-row: calc(var(--step) + 2);
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-    gap: 0.25rem 0.5rem;
-    align-items: baseline;
-    padding-block: 1rem;
-    border-bottom: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
-  }
-
-  .design-tier__text::before {
-    font: var(--text-subtitle-font);
-    color: color-mix(in oklch, var(--ink) 75%, transparent);
-  }
-
-  .design-tier__about {
-    display: contents;
-  }
-
-  .design-tier__count {
-    grid-area: 1 / 3;
-  }
-
-  .design-tier__focus,
-  .design-tier__radius {
+@media (max-width: 575px) {
+  /* phones: the count drops under the text so titles keep their width */
+  .design-tier .design-tier__count {
+    grid-area: auto;
     grid-column: 2 / -1;
-  }
-
-  .design-tier__radius::before {
-    content: "Radius: ";
-    color: color-mix(in oklch, var(--ink) 75%, transparent);
+    text-align: start;
   }
 }
 
 @media (min-width: 992px) {
-  .design-tiers__steps {
-    --rise: 2.75rem;
-    grid-template-rows: auto auto;
+  .design-tiers {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    column-gap: 4rem;
   }
 
-  /* Subgrid keeps every step on one ground line, whatever the text below */
-  .design-tier {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .design-tier__text {
-    display: contents;
-  }
-
-  .design-tier__step,
-  .design-tier__dots,
-  .design-tier__radius,
-  .design-tier__count {
-    grid-area: 1 / 1;
-    align-self: end;
-  }
-
-  .design-tier__dots {
-    justify-self: start;
-    margin-left: 0.75rem;
-    margin-bottom: calc(var(--height) + 2.75rem);
-  }
-
-  .design-tier .design-tier__count {
-    padding: 0 0.75rem calc(var(--height) + 0.75rem);
-  }
-
-  .design-tier__radius {
-    z-index: 1;
-    height: var(--height);
-    padding: 0.75rem 0.75rem 0;
-  }
-
-  .design-tier__about {
-    grid-row: 2;
-    padding: 1rem 0.75rem 0;
-  }
-
-  .design-tier__focus {
-    margin-top: 0.25rem;
+  .design-tiers figcaption {
+    grid-column: 1 / -1;
   }
 }
 
