@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Theme and scroll-top sounds</title>
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+  <style>
+    .options {
+      max-width: 1040px;
+    }
+
+    .options__lead {
+      font: var(--text-body-font);
+      max-width: var(--measure);
+    }
+
+    .options__group {
+      font: var(--text-subtitle-font);
+      margin: 64px 0 8px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: auto minmax(0, 5fr) minmax(0, 6fr);
+      gap: 16px 24px;
+      align-items: center;
+      padding: 28px 0;
+      border-top: 1px solid color-mix(in srgb, var(--ink), transparent 80%);
+    }
+
+    .option h3 {
+      font: var(--text-title-font);
+      font-family: var(--heading-font);
+      margin: 0 0 4px;
+    }
+
+    .option p {
+      font: var(--text-caption-font);
+      color: color-mix(in srgb, var(--ink), var(--paper) 25%);
+      margin: 0;
+    }
+
+    .option__live {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* The choice of which option the real toggle and button play */
+    .option input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--color);
+      cursor: pointer;
+    }
+
+    .option:has(input:checked) h3 {
+      color: var(--color);
+    }
+
+    .options__try {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font: var(--text-caption-font);
+    }
+
+    /* Room to scroll, so the real scroll-top button has somewhere to come from */
+    .options__runway {
+      height: 120vh;
+      display: grid;
+      place-items: center;
+      font: var(--text-caption-font);
+      color: color-mix(in srgb, var(--ink), var(--paper) 40%);
+    }
+
+    @media (max-width: 767px) {
+      .option {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .option__live {
+        grid-column: 2;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor"></div>
+
+  <main class="main">
+    <div class="container options py-5">
+
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div>
+          <h1>Theme and scroll-top sounds</h1>
+          <p class="options__lead">Play each option here, then pick one with its circle. The picked one is what the real theme toggle on the right and the real scroll-top button play, so you can hear it with the actual animation. Every note is from A major, like the rest of the site.</p>
+        </div>
+        <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto" aria-live="polite">
+          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+            <mask class="moon" id="moon-mask">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <circle cx="24" cy="10" r="6" fill="black" />
+            </mask>
+            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+            <g class="sun-beams">
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <h2 class="options__group">Light and dark mode</h2>
+      <div id="theme-options"></div>
+
+      <h2 class="options__group">Scroll to top</h2>
+      <p class="options__lead">Some play as you press, some as the page reaches the top, some both. Scroll down past the end of the page to bring up the real button.</p>
+      <div id="top-options"></div>
+
+      <div class="options__runway">Keep scrolling, then press the arrow at the bottom right.</div>
+    </div>
+  </main>
+
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="Back to top"><i data-lucide="chevron-up"></i></a>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---- A small synth with the same parts and level as sound.js ---- */
+
+      var ctx, master, hiss;
+
+      function audio() {
+        if (!ctx) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          master = ctx.createGain();
+          master.gain.value = 1.6 * 0.6 * 0.6;   // sound.js at its default volume
+          var tone = ctx.createBiquadFilter();
+          tone.type = 'lowpass';
+          tone.frequency.value = 500 * Math.pow(32, 0.75);
+          var limiter = ctx.createDynamicsCompressor();
+          master.connect(tone).connect(limiter).connect(ctx.destination);
+          hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+          var d = hiss.getChannelData(0);
+          for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        return ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+      }
+
+      // A major from A4 upwards: step 0 is A4, 7 is A5, -7 is A3.
+      var SCALE = [0, 2, 4, 5, 7, 9, 11];
+      function note(step) {
+        var oct = Math.floor(step / 7);
+        return 440 * Math.pow(2, (SCALE[((step % 7) + 7) % 7] + 12 * oct) / 12);
+      }
+
+      function env(t, peak, attack, length) {
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+        return g;
+      }
+
+      function tone(t, o) {
+        var osc = ctx.createOscillator();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(o.freq, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || o.length));
+        var out = o.out || master;
+        osc.connect(env(t, o.peak, o.attack || 0.003, o.length)).connect(out);
+        osc.start(t);
+        osc.stop(t + o.length + 0.05);
+      }
+
+      function noise(t, o) {
+        var src = ctx.createBufferSource();
+        src.buffer = hiss;
+        var f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.Q.value = o.q || 1;
+        f.frequency.setValueAtTime(o.freq, t);
+        if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + o.length);
+        src.connect(f).connect(env(t, o.peak, o.attack || 0.001, o.length)).connect(o.out || master);
+        src.start(t, Math.random() * 0.3, o.length + 0.05);
+      }
+
+      // Every note of the octave in order, none skipped.
+      function run(t, from, to, gap, peak) {
+        var dir = to > from ? 1 : -1;
+        for (var s = from, i = 0; s !== to + dir; s += dir, i++) {
+          tone(t + i * gap, { type: 'triangle', freq: note(s), peak: peak, length: 0.16 });
+        }
+      }
+
+      function when(fn) {
+        return function (arg) {
+          audio().then(function () { fn(ctx.currentTime + 0.02, arg); });
+        };
+      }
+
+      /* ---- Theme: each is called with 'light' or 'dark', the mode switched to ---- */
+
+      var THEME = [
+        {
+          name: 'Light switch',
+          why: 'On the site now. A plastic click with a small thump. To light the thump is higher, to dark lower. Plain and tactile, like the toggle it is.',
+          play: function (t, to) {
+            noise(t, { freq: 3200, q: 0.8, peak: 0.45, length: 0.012 });
+            noise(t + 0.018, { freq: 1500, q: 0.8, peak: 0.2, length: 0.02 });
+            tone(t, { type: 'triangle', freq: note(to === 'light' ? -3 : -7), peak: 0.35, length: 0.08 });
+          }
+        },
+        {
+          name: 'Sunrise and sunset',
+          why: 'A quick run through the whole octave, up from A to A for light, down for dark. The most musical, and the most noticeable.',
+          play: function (t, to) {
+            if (to === 'light') run(t, 0, 7, 0.04, 0.16);
+            else run(t, 7, 0, 0.04, 0.14);
+          }
+        },
+        {
+          name: 'Dimmer',
+          why: 'A soft A major chord that brightens as the room does, or dulls as it goes dark. Follows the colours fading across the page.',
+          play: function (t, to) {
+            var f = ctx.createBiquadFilter();
+            f.type = 'lowpass';
+            f.Q.value = 2;
+            var open = 5000, shut = 350;
+            f.frequency.setValueAtTime(to === 'light' ? shut : open, t);
+            f.frequency.exponentialRampToValueAtTime(to === 'light' ? open : shut, t + 0.45);
+            f.connect(master);
+            [-7, -5, -3].forEach(function (s) {   // A3, C#4, E4
+              tone(t, { type: 'sawtooth', freq: note(s), peak: 0.09, attack: 0.04, length: 0.6, out: f });
+            });
+          }
+        },
+        {
+          name: 'Bell and hum',
+          why: 'Two characters: a small bright bell for light, a warm low hum for dark. Each mode gets its own voice.',
+          play: function (t, to) {
+            if (to === 'light') {
+              tone(t, { freq: note(11), peak: 0.22, length: 0.7 });               // E6
+              tone(t, { freq: note(11) * 2.76, peak: 0.05, length: 0.25 });
+              noise(t, { freq: 6000, q: 1.5, peak: 0.08, length: 0.01 });
+            } else {
+              tone(t, { type: 'triangle', freq: note(-14), peak: 0.3, attack: 0.06, length: 0.6 });  // A2
+              tone(t, { type: 'triangle', freq: note(-7), peak: 0.12, attack: 0.08, length: 0.5 });  // A3
+            }
+          }
+        },
+        {
+          name: 'Pull chain',
+          why: 'Two beads ticking past, then the catch. The beads step up for light and down for dark.',
+          play: function (t, to) {
+            var beads = to === 'light' ? [8, 9] : [9, 8];   // B5 C#6, or C#6 B5
+            beads.forEach(function (s, i) {
+              tone(t + i * 0.06, { freq: note(s), peak: 0.1, length: 0.05 });
+              noise(t + i * 0.06, { freq: 5000, q: 2, peak: 0.12, length: 0.008 });
+            });
+            noise(t + 0.15, { freq: 2600, q: 0.8, peak: 0.45, length: 0.015 });
+            tone(t + 0.15, { type: 'triangle', freq: note(to === 'light' ? 0 : -7), peak: 0.28, length: 0.07 });
+          }
+        }
+      ];
+
+      /* ---- Scroll to top: press() as the button is pressed, land() as the page reaches the top ---- */
+
+      var TOP = [
+        {
+          name: 'Rising whoosh',
+          why: 'Air rushing upwards for as long as the scroll usually takes. Simple, and fits the motion.',
+          press: function (t) {
+            noise(t, { freq: 400, to: 3200, q: 1.3, peak: 0.7, attack: 0.15, length: 0.6 });
+          }
+        },
+        {
+          name: 'Scale run up',
+          why: 'All eight notes from A to A, climbing as the page does. Matches the filters and the carousel.',
+          press: function (t) { run(t, 0, 7, 0.05, 0.15); }
+        },
+        {
+          name: 'Lift and land',
+          why: 'On the site now. A soft rising glide as you press, then a gentle landing note when the page arrives at the top.',
+          press: function (t) {
+            tone(t, { type: 'triangle', freq: note(-7), to: note(0), glide: 0.35, peak: 0.12, attack: 0.08, length: 0.4 });
+          },
+          land: function (t) {
+            noise(t, { freq: 1200, q: 0.7, peak: 0.25, length: 0.03 });
+            tone(t, { type: 'triangle', freq: note(0), peak: 0.25, length: 0.25 });
+          }
+        },
+        {
+          name: 'Arrival chime',
+          why: 'Silent on the way up. At the top, G# rising to A: the leading note resolving home, like a lift arriving.',
+          land: function (t) {
+            tone(t, { freq: note(6), peak: 0.2, length: 0.35 });          // G#5
+            tone(t + 0.12, { freq: note(7), peak: 0.22, length: 0.6 });   // A5
+          }
+        },
+        {
+          name: 'Rewind',
+          why: 'A tape-like rush that speeds up and rises from A3 to A5, as if the page is being wound back.',
+          press: function (t) {
+            var f = ctx.createBiquadFilter();
+            f.type = 'lowpass';
+            f.frequency.value = 2200;
+            f.connect(master);
+            tone(t, { type: 'sawtooth', freq: note(-7), to: note(7), glide: 0.45, peak: 0.14, attack: 0.03, length: 0.5, out: f });
+            noise(t, { freq: 800, to: 4000, q: 0.9, peak: 0.3, attack: 0.05, length: 0.5 });
+          }
+        }
+      ];
+
+      /* ---- Rows ---- */
+
+      function button(label, onClick) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-fly btn-fly--outline';
+        b.innerHTML = '<span class="btn-fly-icon"><i data-lucide="play"></i></span><span class="btn-fly-label"></span>';
+        b.querySelector('.btn-fly-label').textContent = label;
+        b.addEventListener('click', onClick);
+        return b;
+      }
+
+      function rows(list, holder, group, buttons) {
+        list.forEach(function (opt, i) {
+          var row = document.createElement('label');
+          row.className = 'option';
+
+          var pick = document.createElement('input');
+          pick.type = 'radio';
+          pick.name = group;
+          pick.value = i;
+          pick.checked = i === 0;
+          pick.setAttribute('aria-label', 'Use ' + opt.name);
+          row.appendChild(pick);
+
+          var text = document.createElement('div');
+          var h = document.createElement('h3');
+          h.textContent = (i + 1) + '. ' + opt.name;
+          var p = document.createElement('p');
+          p.textContent = opt.why;
+          text.appendChild(h);
+          text.appendChild(p);
+          row.appendChild(text);
+
+          var live = document.createElement('div');
+          live.className = 'option__live';
+          buttons(opt).forEach(function (b) { live.appendChild(b); });
+          row.appendChild(live);
+
+          holder.appendChild(row);
+        });
+      }
+
+      function picked(group, list) {
+        var el = document.querySelector('input[name="' + group + '"]:checked');
+        return list[el ? Number(el.value) : 0];
+      }
+
+      rows(THEME, document.getElementById('theme-options'), 'theme', function (opt) {
+        return [
+          button('To light', function (e) { e.preventDefault(); when(opt.play)('light'); }),
+          button('To dark', function (e) { e.preventDefault(); when(opt.play)('dark'); })
+        ];
+      });
+
+      rows(TOP, document.getElementById('top-options'), 'top', function (opt) {
+        return [button('Play', function (e) {
+          e.preventDefault();
+          audio().then(function () {
+            var t = ctx.currentTime + 0.02;
+            if (opt.press) opt.press(t);
+            if (opt.land) opt.land(t + (opt.press ? 0.7 : 0.4));
+          });
+        })];
+      });
+
+      /* ---- The real controls play the picked option ---- */
+
+      // Capture phase: read the mode before main.js switches it.
+      document.getElementById('theme-toggle').addEventListener('click', function () {
+        var to = document.documentElement.classList.contains('light-mode') ? 'dark' : 'light';
+        when(picked('theme', THEME).play)(to);
+      }, true);
+
+      document.getElementById('scroll-top').addEventListener('click', function () {
+        var opt = picked('top', TOP);
+        if (opt.press) when(opt.press)();
+        if (!opt.land) return;
+        var started = performance.now();
+        (function watch() {
+          if (window.scrollY <= 1) return when(opt.land)();
+          if (performance.now() - started < 4000) requestAnimationFrame(watch);
+        })();
+      }, true);
+    })();
+  </script>
+
+  <script src="../../assets/js/main.js"></script>
+  <script src="https://unpkg.com/lucide@1.31.0"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

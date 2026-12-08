@@ -10,6 +10,9 @@
                                  close. Each filter is a step of the scale above the last,
                                  and the row pans from left to right.
     .navmenu a, .logo            each page has its own note, then a swish as it slides in
+    #theme-toggle,               a light switch click, its thump higher for light and
+    #floating-theme-toggle       lower for dark
+    .scroll-top                  a soft rise as it is pressed, a landing note at the top
     .custom-carousel-nav         each slide has its own note, heard at its place in the
                                  carousel (first left, last right), with a swish from
                                  the side the new slide comes in from
@@ -228,6 +231,20 @@
       }
       noise(swish, t, { freq: 1800 * v, to: 700 * v, q: 0.9, peak: 0.22, attack: 0.04, length: 0.24 });
       tone(ring, t + 0.05, { type: 'triangle', freq: note(opts.note || 0, 4) * v, peak: 0.26, attack: 0.004, length: 0.18 });
+    },
+    theme(out, t, v, opts) {
+      // A plastic click and a small thump: E4 switching to light, A3 to dark.
+      noise(out, t, { freq: 3200 * v, q: 0.8, peak: 0.45, length: 0.012 });
+      noise(out, t + 0.018, { freq: 1500 * v, q: 0.8, peak: 0.2, length: 0.02 });
+      tone(out, t, { type: 'triangle', freq: note(opts.to === 'light' ? 4 : 0, 3) * v, peak: 0.35, length: 0.08 });
+    },
+    lift(out, t, v) {
+      // A3 gliding up to A4 as the page starts to climb.
+      tone(out, t, { type: 'triangle', freq: note(0, 3) * v, to: note(0, 4) * v, peak: 0.12, attack: 0.08, length: 0.4 });
+    },
+    land(out, t, v) {
+      noise(out, t, { freq: 1200 * v, q: 0.7, peak: 0.25, length: 0.03 });
+      tone(out, t, { type: 'triangle', freq: note(0, 4) * v, peak: 0.25, length: 0.25 });
     },
     section(out, t, v) {
       noise(out, t, { freq: 2400 * v, q: 1.2, peak: 0.07, length: 0.012 });
@@ -478,6 +495,26 @@
       });
     });
   }
+
+  /* Theme: capture phase, so the mode is read before main.js switches it. */
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('#theme-toggle, #floating-theme-toggle');
+    if (!btn) return;
+    play('theme', { el: btn, to: document.documentElement.classList.contains('light-mode') ? 'dark' : 'light' });
+  }, true);
+
+  /* Scroll to top: the rise as it is pressed, the landing once the page is
+     there. Gives up after 4 s, in case the visitor scrolls away mid-way. */
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('.scroll-top');
+    if (!btn) return;
+    play('lift', { el: btn });
+    const started = performance.now();
+    (function watch() {
+      if (window.scrollY <= 1) return play('land', { el: btn });
+      if (performance.now() - started < 4000) requestAnimationFrame(watch);
+    })();
+  }, true);
 
   watchLightbox();
   // On load, because Lucide swaps the hamburger's <i> for an <svg> after this
