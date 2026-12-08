@@ -1755,7 +1755,7 @@ ol li::marker {
 .resume .experience-card:hover,
 .resume .experience-card[data-aos]:hover {
   box-shadow: var(--elevation-2);
-  transform: translateY(-5px) !important;
+  transform: translateY(-4px) !important;
   transition: transform 0.3s ease, box-shadow 0.3s ease !important;
   transition-delay: 0s !important;
 }

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Experience card options</title>
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+  <style>
+    .options {
+      max-width: 1040px;
+    }
+
+    .options__lead {
+      font: var(--text-body-font);
+      max-width: var(--measure);
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: 16px 48px;
+      align-items: center;
+      padding: 56px 0;
+      border-top: 1px solid color-mix(in srgb, var(--ink), transparent 80%);
+    }
+
+    .option h3 {
+      font: var(--text-title-font);
+      font-family: var(--heading-font);
+      margin: 0 0 8px;
+    }
+
+    .option > div > p {
+      font: var(--text-caption-font);
+      color: color-mix(in srgb, var(--ink), var(--paper) 25%);
+      margin: 0;
+    }
+
+    .option code {
+      color: var(--color);
+    }
+
+    /* the stage keeps room for lifts and shadows */
+    .option .resume {
+      padding: 24px 8px;
+    }
+
+    @media (max-width: 767px) {
+      .option {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ----------------------------------------------------------------
+       Shared light: one source above the page, a little to the left.
+       Highlights and shades flip strength with the theme.
+       ---------------------------------------------------------------- */
+    :root {
+      --sk-hi: oklch(100% 0 0 / 0.07);
+      --sk-hi-strong: oklch(100% 0 0 / 0.12);
+      --sk-lo: oklch(0% 0 0 / 0.45);
+      --sk-shade: oklch(0% 0 0 / 0.35);
+    }
+
+    .light-mode {
+      --sk-hi: oklch(100% 0 0 / 0.85);
+      --sk-hi-strong: oklch(100% 0 0 / 1);
+      --sk-lo: oklch(0% 0 0 / 0.14);
+      --sk-shade: oklch(0% 0 0 / 0.1);
+    }
+
+    .resume .experience-card {
+      margin-bottom: 0;
+      cursor: default;
+      will-change: auto;
+    }
+
+    /* ================================================================
+       A. Paper sheet
+       ================================================================ */
+    .resume .card-a {
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, var(--sk-hi) 0, transparent 45%) var(--paper);
+      box-shadow:
+        inset 0 1px 0 var(--sk-hi-strong),
+        inset 0 -1px 0 var(--sk-shade),
+        0 1px 1px var(--sk-shade),
+        0 2px 4px var(--sk-shade),
+        0 8px 16px var(--sk-shade);
+      transition:
+        transform 500ms var(--ease-snap),
+        box-shadow 500ms var(--ease-snap);
+    }
+
+    .resume .card-a:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        inset 0 1px 0 var(--sk-hi-strong),
+        inset 0 -1px 0 var(--sk-shade),
+        0 2px 2px var(--sk-shade),
+        0 8px 12px var(--sk-shade),
+        0 24px 40px var(--sk-shade);
+    }
+
+    .resume .card-a:active {
+      transform: translateY(-2px);
+      transition-duration: 150ms;
+    }
+
+    /* the date sits pressed into the paper */
+    .resume .card-a .duration {
+      background: color-mix(in oklch, var(--ink) 6%, var(--paper));
+      box-shadow:
+        inset 0 1px 3px var(--sk-lo),
+        0 1px 0 var(--sk-hi);
+    }
+
+    /* raised enamel ticks */
+    .resume .card-a .achievements li::before {
+      content: "";
+      top: 0.35em;
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, var(--sk-hi-strong), transparent 55%) var(--color);
+      box-shadow: 0 1px 2px var(--sk-lo), inset 0 -1px 1px var(--sk-shade);
+    }
+
+    /* ================================================================
+       B. Soft extruded
+       ================================================================ */
+    .resume .card-b {
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow:
+        -6px -6px 14px var(--sk-hi),
+        8px 8px 20px var(--sk-lo);
+      transition:
+        transform 600ms var(--ease-smooth),
+        box-shadow 600ms var(--ease-smooth);
+    }
+
+    .resume .card-b:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        -10px -10px 24px var(--sk-hi),
+        14px 14px 32px var(--sk-lo);
+    }
+
+    /* pressing pushes it into the page */
+    .resume .card-b:active {
+      transform: none;
+      box-shadow:
+        inset -4px -4px 10px var(--sk-hi),
+        inset 6px 6px 14px var(--sk-lo);
+      transition-duration: 200ms;
+    }
+
+    /* Cut into the card, filled blue: with the light above, the top wall of
+       each cut throws an inner shadow down into it and the bottom lip
+       catches the light (#deboss, at the end of the page) */
+    .resume .card-b .duration,
+    .resume .card-b .achievements li::before {
+      color: var(--color);
+      filter: url(#deboss);
+    }
+
+    /* the date is lasered in: no pill, just fine etched capitals */
+    .resume .card-b .duration {
+      background: none;
+      padding: 0.4rem 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* a heavy tick, so the cut is wide enough to show its shadow
+       (\FE0E keeps it a text glyph, never an emoji) */
+    .resume .card-b .achievements li::before {
+      content: "\2714\FE0E";
+      font-size: 1.05rem;
+      line-height: 1.4;
+      top: -0.05em;
+    }
+
+    #deboss .deboss-shade {
+      flood-color: oklch(0% 0 0 / 0.7);
+    }
+
+    .light-mode #deboss .deboss-shade {
+      flood-color: oklch(0% 0 0 / 0.4);
+    }
+
+    #deboss .deboss-lip {
+      flood-color: var(--sk-hi-strong);
+    }
+
+    /* ================================================================
+       C. Filed index card
+       ================================================================ */
+    .resume .card-c-wrap {
+      position: relative;
+      padding-top: 34px;
+    }
+
+    /* the sheet filed behind, a little askew */
+    .resume .card-c-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 40px -4px -6px 6px;
+      border-radius: 6px;
+      background: color-mix(in oklch, var(--ink) 4%, var(--paper));
+      box-shadow: 0 2px 6px var(--sk-shade);
+      rotate: 1.5deg;
+      transition: rotate 700ms var(--ease-bounce-strong);
+    }
+
+    .resume .card-c {
+      border-radius: 0 6px 6px 6px;
+      background:
+        linear-gradient(180deg, var(--sk-hi) 0, transparent 30%) var(--paper);
+      box-shadow:
+        inset 0 1px 0 var(--sk-hi-strong),
+        0 2px 4px var(--sk-shade),
+        0 6px 14px var(--sk-shade);
+      transition:
+        transform 600ms var(--ease-bounce-strong),
+        box-shadow 600ms var(--ease-snap);
+    }
+
+    /* the date is the folder tab */
+    .resume .card-c .duration {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      padding: 0.45rem 1rem 0.35rem;
+      border-radius: 8px 8px 0 0;
+      background:
+        linear-gradient(180deg, var(--sk-hi) 0, transparent 70%) var(--paper);
+      box-shadow:
+        inset 0 1px 0 var(--sk-hi-strong),
+        0 -2px 4px var(--sk-shade);
+    }
+
+    /* the index card's ruled line */
+    .resume .card-c .card-header {
+      padding-bottom: 1rem;
+      border-bottom: 2px solid color-mix(in oklch, var(--color) 60%, transparent);
+    }
+
+    .resume .card-c-wrap:hover .card-c {
+      transform: translateY(-8px) rotate(-0.5deg);
+      box-shadow:
+        inset 0 1px 0 var(--sk-hi-strong),
+        0 6px 10px var(--sk-shade),
+        0 22px 36px var(--sk-shade);
+    }
+
+    .resume .card-c-wrap:hover::before {
+      rotate: 3deg;
+    }
+
+    /* ================================================================
+       D. Bevelled plate
+       ================================================================ */
+    .resume .card-d {
+      --screw: radial-gradient(circle at 40% 35%, var(--sk-hi-strong) 0 1px, color-mix(in oklch, var(--ink) 35%, var(--paper)) 2px 3.5px, transparent 4px);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 2rem;
+      background:
+        var(--screw) 10px 10px / 8px 8px no-repeat,
+        var(--screw) calc(100% - 10px) 10px / 8px 8px no-repeat,
+        var(--screw) 10px calc(100% - 10px) / 8px 8px no-repeat,
+        var(--screw) calc(100% - 10px) calc(100% - 10px) / 8px 8px no-repeat,
+        linear-gradient(180deg, var(--sk-hi), transparent 60%) padding-box,
+        linear-gradient(var(--paper), var(--paper)) padding-box,
+        linear-gradient(180deg, var(--sk-hi-strong), var(--sk-lo)) border-box;
+      box-shadow:
+        0 1px 0 var(--sk-lo),
+        0 4px 8px var(--sk-shade),
+        0 12px 24px var(--sk-shade);
+      transition:
+        transform 500ms var(--ease-snap),
+        box-shadow 500ms var(--ease-snap);
+    }
+
+    .resume .card-d:hover {
+      transform: translateY(-5px);
+      box-shadow:
+        0 1px 0 var(--sk-lo),
+        0 10px 16px var(--sk-shade),
+        0 28px 44px var(--sk-shade);
+    }
+
+    /* the date is a strip of label-maker tape, embossed and a touch crooked */
+    .resume .card-d .duration {
+      background: var(--color);
+      color: var(--paper);
+      border-radius: 3px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      text-shadow: 0 1px 0 var(--sk-hi), 0 -1px 0 var(--sk-lo);
+      box-shadow: 0 1px 2px var(--sk-lo), inset 0 1px 0 var(--sk-hi);
+      rotate: -2deg;
+      transition: rotate 600ms var(--ease-bounce);
+    }
+
+    .resume .card-d:hover .duration {
+      rotate: 0deg;
+    }
+
+    /* each point is a small indicator light */
+    .resume .card-d .achievements li::before {
+      content: "";
+      top: 0.5em;
+      left: 0.2rem;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--color);
+      box-shadow:
+        0 0 0 2px color-mix(in oklch, var(--ink) 12%, var(--paper)),
+        0 0 8px var(--color);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor"></div>
+
+  <main class="main">
+    <div class="container options py-5">
+
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div>
+          <h1>Experience card options</h1>
+          <p class="options__lead">Four skeuomorphic takes on the Organizations cards on the About page. Hover each one, and press it. They all share one light source, so the highlights and shadows hold up in both themes; switch with the toggle on the right. Motion uses the site's ease tokens.</p>
+        </div>
+        <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto" aria-live="polite">
+          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+            <mask class="moon" id="moon-mask">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <circle cx="24" cy="10" r="6" fill="black" />
+            </mask>
+            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+            <g class="sun-beams">
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <div class="option">
+        <div>
+          <h3>A. Paper sheet</h3>
+          <p>A thick sheet of card stock with a lit top edge and a stacked, soft shadow. The date is pressed into the paper and the ticks are raised enamel dots. Lifts with <code>--ease-snap</code>.</p>
+        </div>
+        <div class="resume">
+          <div class="experience-card card-a" data-card></div>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h3>B. Soft extruded</h3>
+          <p>The card is pushed up out of the page itself, lit from the top left. Pressing it sinks it into the page. The ticks are pressed into the card and the date is lasered into it. Moves on <code>--ease-smooth</code>.</p>
+        </div>
+        <div class="resume">
+          <div class="experience-card card-b" data-card></div>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h3>C. Filed index card</h3>
+          <p>An index card with the date as its folder tab and the next card filed behind it. On hover the card is pulled up and the one behind tips back, with <code>--ease-bounce-strong</code>.</p>
+        </div>
+        <div class="resume">
+          <div class="card-c-wrap">
+            <div class="experience-card card-c" data-card></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="option">
+        <div>
+          <h3>D. Bevelled plate</h3>
+          <p>A screwed-down plate with a bevelled edge. The date is embossed label-maker tape that straightens on hover with <code>--ease-bounce</code>, and each point is a small indicator light.</p>
+        </div>
+        <div class="resume">
+          <div class="experience-card card-d" data-card></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Inner shadow for text cut into a card (option B) -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <filter id="deboss" x="-20%" y="-40%" width="140%" height="180%">
+      <!-- shade: the outside of the glyph, moved down and softened, kept inside the glyph -->
+      <feComponentTransfer in="SourceAlpha" result="outside">
+        <feFuncA type="table" tableValues="1 0" />
+      </feComponentTransfer>
+      <feOffset in="outside" dy="1.5" result="outsideDown" />
+      <feGaussianBlur in="outsideDown" stdDeviation="0.8" result="outsideSoft" />
+      <feFlood class="deboss-shade" result="shadeColour" />
+      <feComposite in="shadeColour" in2="outsideSoft" operator="in" result="shadeAll" />
+      <feComposite in="shadeAll" in2="SourceAlpha" operator="in" result="innerShadow" />
+      <!-- lip: a 1px sliver just under the glyph, lit -->
+      <feOffset in="SourceAlpha" dy="1" result="below" />
+      <feComposite in="below" in2="SourceAlpha" operator="out" result="lipShape" />
+      <feFlood class="deboss-lip" result="lipColour" />
+      <feComposite in="lipColour" in2="lipShape" operator="in" result="lip" />
+      <feMerge>
+        <feMergeNode in="lip" />
+        <feMergeNode in="SourceGraphic" />
+        <feMergeNode in="innerShadow" />
+      </feMerge>
+    </filter>
+  </svg>
+
+  <template id="card-content">
+    <div class="card-header">
+      <div class="role-info">
+        <h3>Lead Product Designer</h3>
+        <h4>Arcesium</h4>
+      </div>
+      <span class="duration">2026 - Present</span>
+    </div>
+    <div class="card-body">
+      <p>Responsible for the design culture integration in the organisation.</p>
+      <ul class="achievements">
+        <li>Held the first in-house design thinking workshop for the organisation in all locations.</li>
+        <li>Initiated the first vibe-coding squad of designers to eliminate JIRA from UI review process.</li>
+        <li>Extending help to other projects which never had a designer.</li>
+      </ul>
+    </div>
+  </template>
+
+  <script>
+    document.querySelectorAll('[data-card]').forEach(function (card) {
+      card.append(document.getElementById('card-content').content.cloneNode(true));
+    });
+  </script>
+  <script src="../../assets/js/main.js"></script>
+  <script src="https://unpkg.com/lucide@1.31.0"></script>
+</body>
+
+</html>
