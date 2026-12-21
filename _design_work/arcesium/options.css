@@ -1,0 +1,135 @@
+/* Hover studies for the word Arcesium. Colours and type come from main.css. */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 32px 24px 0;
+}
+
+.top h1 {
+  margin: 0;
+  font-size: var(--title);
+}
+
+.top button,
+.note button {
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink), transparent 70%);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: var(--text-caption-font);
+}
+
+.option {
+  display: grid;
+  align-content: center;
+  gap: 96px;
+  min-height: 62vh;
+  padding: 0 24px;
+}
+
+.note {
+  margin: 0;
+  font: var(--text-caption-font);
+  color: color-mix(in srgb, var(--ink), transparent 20%);
+  text-align: center;
+}
+
+.note b {
+  margin-right: 8px;
+  color: var(--ink);
+}
+
+.note button {
+  margin-left: 12px;
+}
+
+/* Same as .credential on the home page */
+.line {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: calc(var(--hero-heading) * 0.85);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.word {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  color: var(--color);
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* main.css eases every colour change; GSAP drives these itself */
+.word,
+.word * {
+  transition: none;
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+svg.fx {
+  width: 100%;
+  height: 100%;
+}
+
+/* 1. Ticker: the window hides the quotes waiting above and below */
+.board {
+  clip-path: inset(0 -0.5em);
+}
+
+.board__line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 0.78em; /* the longest quote fits the width of the name */
+  line-height: calc(1em / 0.78 * 1.2);
+  white-space: nowrap;
+}
+
+.board__line span {
+  display: inline-block;
+}
+
+/* 3 and 5. Lucide icons */
+.icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.7em;
+  height: 0.7em;
+  margin: -0.35em 0 0 -0.35em;
+  pointer-events: none;
+}
+
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 5. Currency flip */
+.toss {
+  transform-style: preserve-3d;
+}
+
+.toss__letter,
+.toss .icon {
+  backface-visibility: hidden;
+}
+
+.toss__letter {
+  display: inline-block;
+}

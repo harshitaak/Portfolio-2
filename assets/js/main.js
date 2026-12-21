@@ -27,6 +27,7 @@
     initHeadlineDrawLines .......... stamps a variant into .headline-draw__line
     syncHeadlineDrawTitleGroupLineWidths  match SVG width to the rendered heading
     initHeroHeadline ............... SplitText word reveal on the index hero h1
+    initVoices ..................... home testimonial cards: a soft focus moves between them
     initDiagramTrigger ............. plays each .diagram-build once on view
     initBasicCustomCursor .......... GSAP quickTo cursor follower
     lenis .......................... smooth scroll, skipped for reduced motion
@@ -1156,6 +1157,89 @@ function initHeroHeadline() {
   });
 }
 document.addEventListener('DOMContentLoaded', initHeroHeadline);
+
+/**
+ * Home testimonials: a soft focus moves from card to card, and the others
+ * rest as their key phrase among soft bars (their entrance is .autoShow, on the slot round each card). Hover or keyboard focus takes it over. On
+ * phones, where the cards stack, the card nearest mid-screen has the focus.
+ * Without GSAP, or under reduced motion, the cards are simply there.
+ */
+function initVoices() {
+  const row = document.querySelector('.voices');
+  if (!row || typeof gsap === 'undefined') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const HOLD = 4.5; // seconds each card keeps the focus
+  const cards = Array.from(row.querySelectorAll('.voice'));
+  const stacked = window.matchMedia('(max-width: 767px)');
+  let current = -1;
+  let inView = false;
+  let held = false;
+
+  // The words around each key phrase rest as soft bars (main.css). Wrapped here,
+  // so without this script, or with reduced motion, every quote is plain text.
+  row.querySelectorAll('.voice__quote').forEach((quote) => {
+    [...quote.childNodes].forEach((node) => {
+      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) return;
+      const [, before, words, after] = node.data.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      const line = document.createElement('span');
+      line.className = 'voice__line';
+      line.textContent = words;
+      node.replaceWith(before, line, after); // spaces stay outside, clear of the bar
+    });
+  });
+
+  function focusCard(i) {
+    if (i === current) return;
+    current = i;
+    cards.forEach((card, n) => {
+      card.classList.toggle('is-focused', n === i);
+      gsap.to(card, { scale: n === i ? 1.03 : 1, duration: 0.4, ease: 'power2.inOut', overwrite: true });
+    });
+  }
+
+  const next = gsap.delayedCall(HOLD, () => {
+    focusCard((current + 1) % cards.length);
+    next.restart(true);
+  }).pause();
+
+  function updateTimer() {
+    if (inView && !held && !stacked.matches) next.restart(true);
+    else next.pause();
+  }
+
+  function focusMiddle() {
+    if (!stacked.matches || !inView) return;
+    const distance = cards.map((card) => {
+      const r = card.getBoundingClientRect();
+      return Math.abs(r.top + r.height / 2 - window.innerHeight / 2);
+    });
+    focusCard(distance.indexOf(Math.min(...distance)));
+  }
+
+  cards.forEach((card, i) => {
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return; // a tap never "leaves"
+      held = true;
+      focusCard(i);
+      updateTimer();
+    });
+    card.addEventListener('focusin', () => { held = true; focusCard(i); updateTimer(); });
+  });
+  function release() { held = false; updateTimer(); }
+  row.addEventListener('pointerleave', release);
+  row.addEventListener('focusout', release);
+  window.addEventListener('scroll', focusMiddle, { passive: true });
+  stacked.addEventListener('change', () => { updateTimer(); focusMiddle(); });
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView && current < 0 && !stacked.matches) focusCard(0);
+    updateTimer();
+    focusMiddle();
+  }, { rootMargin: '-15% 0px' }).observe(row);
+}
+document.addEventListener('DOMContentLoaded', initVoices);
 
 /**
  * .diagram-build: play the build once, on a clock, when the figure scrolls

@@ -617,11 +617,8 @@ body.philosophy-page main.main {
   flex: 1 0 auto;
 }
 
-/* Index: the page is header + one hero + footer. The hero was a flat 100vh, so
-   the 72px header and the footer stacked on top of a full viewport and the page
-   scrolled by exactly that much. Here the body owns the viewport height and the
-   hero takes whatever is left over, so nothing overflows — and dvh keeps it
-   honest while mobile browser chrome collapses. */
+/* Index: header + hero fill the first screen. dvh keeps it honest while mobile
+   browser chrome collapses. */
 body.index-page {
   display: flex;
   flex-direction: column;
@@ -637,9 +634,9 @@ body.index-page main.main {
 
 body.index-page .hero {
   flex: 1 0 auto;
-  /* Zeroed so the viewport min-height the flex line already handles isn't
-     re-imposed on top of it; tall content still grows the hero past this. */
-  min-height: 0;
+  /* Less the 72px header; tall content still grows the hero past this. */
+  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - 72px);
 }
 
 
@@ -2328,7 +2325,7 @@ section,
    breathing room as the screen narrows, not less. The portfolio grid's
    .container joins the same rule so its cards share the header's edge. */
 @media (max-width: 767px) {
-  .hero .container,
+  .index-page main .container,
   .header > .container-fluid,
   .portfolio .container {
     --bs-gutter-x: 48px;
@@ -3369,6 +3366,210 @@ section,
   z-index: 1;
 }
 
+
+/* Below the first screen; the testimonials' own padding closes it off underneath */
+.credential {
+  /* margin, not padding: .autoShow times itself on the box, so it must hug the text */
+  margin: clamp(8rem, 24vh, 16rem) 0 0;
+  text-align: center;
+  font-family: var(--heading-font);
+  font-size: calc(var(--hero-heading) * 0.85); /* same step as .voices__title */
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.credential__company {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  color: var(--color);
+  white-space: nowrap;
+  font-kerning: none; /* splitting it into letters must not shift them */
+  cursor: default;
+}
+
+/* Hover effects on the company name (arcesium.js). GSAP drives the colours, so
+   the site-wide colour easing is off */
+.credential__company * {
+  transition: none;
+}
+
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Ticker: the window hides the quotes waiting above and below */
+.fx-board {
+  clip-path: inset(0 -0.5em);
+}
+
+.fx-board__line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 0.78em; /* the longest quote fits the width of the name */
+  line-height: calc(1em / 0.78 * 1.2);
+}
+
+.fx-board__line span {
+  display: inline-block;
+}
+
+.fx-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.7em;
+  height: 0.7em;
+  margin: -0.35em 0 0 -0.35em;
+  pointer-events: none;
+}
+
+.fx-icon__float,
+.fx-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Currency flip */
+.fx-toss {
+  transform-style: preserve-3d;
+}
+
+.fx-toss__letter,
+.fx-toss .fx-icon {
+  backface-visibility: hidden;
+}
+
+.fx-toss__letter {
+  display: inline-block;
+}
+
+/* Home page: compact cards; one at a time is in focus (initVoices in main.js) */
+.index-page .testimonials {
+  padding: clamp(8rem, 24vh, 16rem) 0;
+}
+
+.voices__title {
+  margin: 0 0 48px;
+  font-size: calc(var(--hero-heading) * 0.85); /* a step under the hero h1 */
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.voices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+}
+
+.voices__more {
+  margin-top: 48px;
+}
+
+/* The .autoShow entrance lives on the slot, so it never fights the focus on the
+   card inside. In a row, each slot starts a little further into the scroll. */
+@media (min-width: 768px) {
+  .voices__slot.autoShow {
+    animation-range: cover calc(5vh + var(--slot) * 10vh) cover calc(30vh + var(--slot) * 10vh);
+  }
+}
+
+.voice {
+  height: 100%;
+  margin: 0;
+  padding: 20px;
+  background: var(--paper);
+  border-radius: 12px;
+  box-shadow: var(--elevation-1);
+  /* the shadow keeps pace with the scale in initVoices. No color here: easing it
+     on the card as well as on the text inside stalls the text on a theme switch */
+  transition: box-shadow 0.4s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.4s var(--ease-smooth);
+}
+
+.voice.is-focused {
+  box-shadow: var(--elevation-3);
+}
+
+.voice__by {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.voice__img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.voice__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-family: var(--heading-font);
+}
+
+.voice__name svg {
+  width: 14px;
+  height: 14px;
+}
+
+.voice__role {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--ink), transparent 20%);
+}
+
+.voice__quote {
+  margin: 0;
+  font: var(--text-caption-font);
+}
+
+/* The words around the key phrase: a soft bar per line at rest, text in focus.
+   The bar is registered so that it can ease. */
+@property --voice-bar {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+.voice__line {
+  background: linear-gradient(transparent 22%, var(--voice-bar) 22% 78%, transparent 78%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: color 0.4s var(--ease-smooth), --voice-bar 0.4s var(--ease-smooth);
+}
+
+.voice:not(.is-focused) .voice__line {
+  --voice-bar: color-mix(in srgb, var(--ink), transparent 88%);
+  color: transparent;
+}
+
+/* The line under the key phrase: draws in with the focus. Cards that never take
+   focus (no script, reduced motion) have no .voice__line, and keep it. */
+.voice__quote em {
+  font-style: normal;
+  background: linear-gradient(var(--color), var(--color)) no-repeat 0 100% / 100% 2px;
+  transition: color 0.4s var(--ease-smooth), background-size 0.4s var(--ease-smooth);
+}
+
+.voice:not(.is-focused) .voice__quote:has(.voice__line) em {
+  background-size: 0 2px;
+}
 
 /*--------------------------------------------------------------
 # Resume Section
