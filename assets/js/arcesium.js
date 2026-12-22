@@ -365,7 +365,7 @@
   };
 
   const name = company.textContent;
-  const order = Object.values(effects);
+  const order = [effects.market, effects.burst, effects.candles, effects.coins, effects.ticker];
   let turn = 0;
   let context; // holds everything the current effect made, so it can be undone at once
   let current;
