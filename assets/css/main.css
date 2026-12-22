@@ -474,6 +474,8 @@ main {
   --elevation-1: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
   --elevation-2: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
   --elevation-3: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
+  /* a catch of light along the top edge of the cards */
+  --card-edge: inset 0 1px 0 oklch(100% 0 0 / 0.08);
 
   /* Stacking order for global chrome. These only beat each other if they share a
      stacking context, so anything using them must be a direct child of <body>.
@@ -1695,203 +1697,333 @@ ol li::marker {
   }
 }
 
-.resume .section-header {
+/* Journeys: a year that counts with the scroll (initJourney in main.js) beside the
+   stages it passes. --hue is the stage's colour, the same in the legend, the bar,
+   the year and the title of each card. */
+.journey {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  margin-bottom: 20vh;
+  view-timeline: --journey;
+}
+
+/* the heading sticks, so its line is timed on the section, not on itself */
+@media (prefers-reduced-motion: no-preference) {
+  .journey .headline-draw__line path {
+    animation-timeline: --journey;
+    animation-range: entry 20% entry 60%;
+  }
+}
+
+.journey--bachelors { --hue: var(--accent-otg); }
+.journey--masters { --hue: var(--accent-fabrication); } /* and the two projects done during it */
+.journey--brillio { --hue: var(--color-3); }
+.journey--arcesium { --hue: var(--color); }
+
+.journey__face {
+  position: sticky;
+  top: 12vh;
+  display: flex; /* the heading at the top of the screen, the year at the bottom */
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: start;
+  min-height: 76vh;
+  margin-bottom: max(0px, -1 * var(--end, 0px));
+  container-type: inline-size; /* the year is sized to this column */
+}
+
+/* without the script nothing counts: the legend and the stages are enough */
+.journey:not(.is-live) .journey__now {
+  display: none;
+}
+
+.journey__count {
+  margin-top: auto;
+}
+
+.journey__year {
+  --size: min(36cqw, 11rem); /* four digits are 2.6em wide at most */
+  display: flex; /* a row that cannot wrap */
+  align-items: center;
+  width: fit-content;
+  height: var(--size);
+  font: var(--text-display-font);
+  font-size: var(--size);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--hue);
+}
+
+/* one window per character; the old and the new one share it as they roll */
+.journey__slot {
+  display: inline-grid;
+  clip-path: inset(0 -0.1em);
+}
+
+.journey__slot > span {
+  grid-area: 1 / 1;
+  justify-self: start; /* its own width, which the slot eases to */
+}
+
+.journey__bar {
+  display: flex;
+  gap: 4px;
+  margin-top: 24px;
+}
+
+/* Only the stage being read is lit; the ones before it fade back.
+   Registered so that it can ease. */
+@property --lit {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 25%;
+}
+
+.journey__bar span {
+  --fill: color-mix(in oklab, var(--hue) var(--lit), var(--paper));
+  flex: var(--len, 1) 0 0;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(var(--fill), var(--fill)) no-repeat 0 0 / calc(var(--done, 0) * 100%) 100%,
+    color-mix(in oklab, var(--hue) 25%, var(--paper));
+  transition: --lit 0.4s var(--ease-smooth), background-color 0.4s var(--ease-smooth);
+}
+
+.journey__bar .is-current {
+  --lit: 100%;
+}
+
+.journey__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--text-caption-font);
+}
+
+.journey__legend li {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 8px;
+  transition: opacity 0.4s;
 }
 
-.resume .section-header h2 {
-  margin-bottom: 0;
+/* the current stage is named by lighting it */
+.journey.is-live .journey__legend li:not(.is-current) {
+  opacity: 0.4;
 }
 
-.resume .section-header__icon,
-.resume .section-header__icon svg {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-  color: color-mix(in srgb, var(--ink), transparent 30%);
-
+.journey__legend svg {
+  width: 20px;
+  height: 20px;
+  color: var(--hue);
 }
 
-.resume .section-header .section-subtitle {
-  color: color-mix(in srgb, var(--ink), transparent 30%);
-  line-height: 1.6;
-}
-
-.resume .experience-section {
-  padding-right: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem
-  /* overflow: visible; */
-}
-
-.resume .experience-cards {
-  overflow: visible;
-}
-
-.resume .experience-card {
-  background: var(--paper);
-  border-radius: 8px;
-  padding: 1.5rem;
-  box-shadow: var(--elevation-1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+.journey__list {
   position: relative;
-  margin-bottom: 1.5rem;
-  display: block;
-  transform: translateY(0);
-  will-change: transform;
-}
-
-.resume .experience-card[data-aos] {
-  transition: transform 0.3s ease, box-shadow 0.3s ease !important;
-  transition-delay: 0s !important;
-}
-
-.resume .experience-card:hover,
-.resume .experience-card[data-aos]:hover {
-  box-shadow: var(--elevation-2);
-  transform: translateY(-4px) !important;
-  transition: transform 0.3s ease, box-shadow 0.3s ease !important;
-  transition-delay: 0s !important;
-}
-
-
-.resume .card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1rem;
-}
-
-.resume .duration {
-  background: oklch(from var(--color) l c h / 10%);
-  color: var(--color);
-  padding: 0.4rem 0.8rem;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.resume .achievements {
+  display: grid;
+  gap: 96px;
   margin: 0;
-  padding-left: 8px;
-  padding-top: 16px;
+  /* from initJourney: the first card comes in level with the year, the last leaves level with it */
+  padding: var(--start, 20vh) 0 max(0px, var(--end, 0px));
   list-style: none;
 }
 
-.resume .achievements li {
+.journey__stop {
   position: relative;
-  padding-left: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--elevation-1), var(--card-edge);
+  transition: translate 0.4s cubic-bezier(0.65, 0, 0.35, 1), box-shadow 0.4s cubic-bezier(0.65, 0, 0.35, 1),
+    background-color 0.4s var(--ease-smooth);
+}
+
+.journey__stop:not(.journey--event):is(.is-focused, :hover) {
+  translate: 0 -4px;
+  box-shadow: var(--elevation-2), var(--card-edge);
+}
+
+.journey__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.journey__head h3 {
+  margin: 0;
+  color: var(--hue);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.journey__date {
+  flex: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  background: oklch(from var(--hue) l c h / 10%);
+  color: var(--hue);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.journey__place {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.journey__words {
+  padding-top: 1rem;
+  line-height: 1.6;
+}
+
+.journey__done {
+  margin: 0;
+  padding: 16px 0 0 8px;
+  list-style: none;
+}
+
+.journey__done li {
+  position: relative;
   margin-bottom: 0.5rem;
+  padding-left: 1.5rem;
   color: color-mix(in srgb, var(--ink), transparent 15%);
   font-size: 1rem;
   text-wrap: pretty;
 }
 
-.resume .achievements li::before {
+.journey__done li:last-child {
+  margin-bottom: 0;
+}
+
+.journey__done li::before {
   content: "✓";
   position: absolute;
-  left: 0;
   top: 0;
-  color: var(--color);
+  left: 0;
+  color: var(--hue);
   font-weight: bold;
 }
 
-.resume .achievements li:last-child {
-  margin-bottom: 0;
+/* a project on the way is not a card: an icon and a few words */
+.journey__stop.journey--event {
+  padding: 0 1.5rem 0 calc(1.5rem + 52px);
+  background: none;
+  box-shadow: none;
 }
 
-.resume .education-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-left: 1.5rem;
+.journey__icon {
+  position: absolute;
+  top: 0;
+  left: 1.5rem;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--hue) 25%, var(--paper));
+  color: var(--hue);
 }
 
-.resume .education-timeline {
-  position: relative;
-}
-
-.resume .education-item {
-  position: relative;
-  padding-left: 0;
-  margin-bottom: 2.5rem;
-}
-
-.resume .education-item:last-child {
-  margin-bottom: 0;
-}
-
-.resume .education-item .experience-card {
-  margin-bottom: 0;
-}
-
-.resume .card-header h3 {
-  color: var(--color);
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.resume .role-info h4 {
+.journey--event .journey__head h3 {
   color: var(--ink);
   font-size: 1rem;
   font-weight: 500;
-  margin: 0;
 }
 
-.resume .card-body p {
-  margin-bottom: 1rem;
-  line-height: 1.6;
-  text-wrap: pretty;
+.journey--event .journey__date {
+  padding: 0;
+  background: none;
 }
 
-.resume .card-body p:last-child {
-  margin-bottom: 0;
+.journey--event .journey__words {
+  padding-top: 4px;
+  font-size: 1rem;
 }
 
-@media (max-width: 991px) {
-
-  .resume .experience-section,
-  .resume .education-section {
-    padding-left: 0;
-    padding-right: 0;
-    margin-bottom: 3rem;
+/* a phone on its side: the whole height, and a smaller year */
+@media (min-width: 768px) and (max-height: 560px) {
+  .journey__face {
+    top: 16px;
+    min-height: calc(100vh - 32px);
   }
 
-  .resume .section-header h2 {
-    font-size: 1.6rem;
-  }
-
-
-  /* .resume .card-header {
-    flex-direction: column;
-    gap: 0.8rem;
-  } */
-
-  .resume .duration {
-    align-self: flex-start;
+  .journey__year {
+    --size: min(36cqw, 22vh);
   }
 }
 
-@media (max-width: 575px) {
-  .resume .section-header h2 {
-    font-size: 1.4rem;
+@media (max-width: 767px) {
+  .journey {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
-  .resume .experience-card {
+  .journey__face {
+    top: calc(-1 * var(--start, 100vh)); /* the heading scrolls away, the year stays; without the script all of it goes */
+    min-height: 0;
+    margin-bottom: 0;
+    z-index: 1;
+  }
+
+  /* part of the page until it reaches the top, then a card above the stages, from edge to edge */
+  .journey__count {
+    margin-inline: calc(50% - 50vw);
+    padding: 12px calc(50vw - 50%); /* what is in it stays in line with the stages */
+    background: var(--paper);
+    transition: box-shadow 0.4s var(--ease-smooth), background-color 0.4s var(--ease-smooth);
+  }
+
+  .journey__face.is-stuck .journey__count {
+    box-shadow: var(--elevation-3);
+  }
+
+  .journey__year {
+    --size: clamp(3rem, 10vh, min(36cqw, 4.5rem)); /* smaller on short phones */
+  }
+
+  .journey__bar {
+    margin-top: 12px;
+  }
+
+  .journey__legend {
+    gap: 4px 6px; /* one row from 360px up */
+    margin-top: 12px;
+    font-size: 14px;
+  }
+
+  .journey__legend li {
+    gap: 4px;
+  }
+
+  .journey__legend svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .journey__list {
+    gap: 64px;
+    padding-block: 48px 0;
+  }
+
+  .journey__stop {
     padding: 1.3rem;
   }
 
-  .resume .education-item .experience-card {
-    margin-bottom: 0;
+  .journey__stop.journey--event {
+    padding: 0 0 0 52px;
   }
 
-  .resume .education-item {
-    padding-left: 0;
+  .journey__icon {
+    left: 0;
+  }
+
+  .journey__head {
+    flex-wrap: wrap;
   }
 }
 
@@ -3051,9 +3183,12 @@ section,
   align-items: center;
   justify-content: center;
   padding: 20px;
-  transition: 0.3s;
+  /* !important: AOS puts its own duration and a per-card delay on every transition
+     here, so the lift came late. It is on translate, to leave AOS its transform */
+  transition: translate 0.4s cubic-bezier(0.65, 0, 0.35, 1), box-shadow 0.4s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.6s ease, transform 0.6s ease, background-color 0.4s var(--ease-smooth) !important;
   position: relative;
-  box-shadow: var(--elevation-1);
+  box-shadow: var(--elevation-1), var(--card-edge);
   border-radius: 16px;
 }
 
@@ -3076,10 +3211,9 @@ section,
   font-family: var(--heading-font);
 }
 
-.interests .features-item:hover,
-.interests .features-item[data-aos]:hover {
-  box-shadow: var(--elevation-2);
-  transform: translateY(-4px) !important;
+.interests .features-item:hover {
+  box-shadow: var(--elevation-2), var(--card-edge);
+  translate: 0 -4px;
 }
 
 /* Design tiers: six paper discs stacked like coasters, each tier laid on the
@@ -3091,8 +3225,6 @@ section,
   display: grid;
   gap: 2rem;
   margin: 0;
-  /* a catch of light along the top edge of every disc and card */
-  --tier-edge: inset 0 1px 0 oklch(100% 0 0 / 0.08);
 }
 
 .design-tiers__rings {
@@ -3108,7 +3240,7 @@ section,
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: var(--elevation-2), var(--tier-edge);
+  box-shadow: var(--elevation-2), var(--card-edge);
   /* translate, not transform: db-pop holds transform once it has played */
   transition: translate 0.3s ease, box-shadow 0.3s ease;
 }
@@ -3180,7 +3312,7 @@ section,
   padding: 1rem 1.25rem;
   border-radius: 12px;
   background: var(--paper);
-  box-shadow: var(--elevation-1), var(--tier-edge);
+  box-shadow: var(--elevation-1), var(--card-edge);
   transition: translate 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -3202,7 +3334,7 @@ section,
 .design-tiers:has(.design-tiers__ring[data-tier="5"] > svg:hover) .design-tier[data-tier="5"] .design-tier__text,
 .design-tiers:has(.design-tiers__ring[data-tier="6"] > svg:hover) .design-tier[data-tier="6"] .design-tier__text {
   translate: 0 -4px;
-  box-shadow: var(--elevation-3), var(--tier-edge);
+  box-shadow: var(--elevation-3), var(--card-edge);
 }
 
 .design-tier__text::before {
@@ -3258,114 +3390,10 @@ section,
 /*--------------------------------------------------------------
 # Testimonials Section
 --------------------------------------------------------------*/
-#testimonials .row .col-lg-4,
-#testimonials .row.gy-4 {
-  display: flex;
-  justify-content: center;
-}
-#testimonials .row .col-md-6 {
-  display: flex;
-}
-
 .testimonials .testimonials-carousel,
 .testimonials .testimonials-slider {
   overflow: visible !important;
 }
-
-.testimonials .testimonial-item {
-  box-sizing: content-box;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 24px;
-  background: var(--paper);
-  border-radius: 12px;
-  box-shadow: var(--elevation-1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  overflow: visible !important;
-}
-
-.testimonials .testimonial-item:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--elevation-2);
-}
-
-.testimonials .testimonial-item .testimonial-img {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  position: relative;
-  z-index: 2;
-  border: 6px solid var(--paper);
-  object-fit: cover;
-  object-position: center;
-  background-color: var(--paper);
-}
-
-.testimonials .testimonial-item h3 {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 10px 0 5px 0;
-  font-family: var(--heading-font);
-}
-
-.testimonials .testimonial-item h3 .testimonial-linkedin-link {
-  display: inline-flex;
-  align-items: center;
-  color: inherit;
-  text-decoration: none;
-}
-
-.testimonials .testimonial-item h3 .testimonial-linkedin-link:hover {
-  color: var(--color);
-}
-
-.testimonials .testimonial-item h3 .testimonial-linkedin-icon {
-  width: 1em;
-  height: 1em;
-  margin-left: 4px;
-  flex-shrink: 0;
-}
-
-.testimonials .testimonial-item h3 .testimonial-linkedin-icon svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.testimonials .testimonial-item h4 {
-  font-size: 14px;
-  color: color-mix(in srgb, var(--ink), transparent 20%);
-}
-
-.testimonials .testimonial-item .quote-icon-left,
-.testimonials .testimonial-item .quote-icon-right {
-  color: var(--color);
-  width: 24px;
-  height: 24px;
-}
-
-.testimonials .testimonial-item .quote-icon-left {
-  display: inline-block;
-  position: relative;
-  transform: scale(-1, -1);
-}
-
-.testimonials .testimonial-item .quote-icon-right {
-  display: inline-block;
-  position: relative;
-}
-
-.testimonials .testimonial-item p {
-  flex: 1 1 auto;
-  font-style: italic;
-  padding-bottom: 60px;
-  border-radius: 8px;
-  position: relative;
-  z-index: 1;
-}
-
 
 /* Below the first screen; the testimonials' own padding closes it off underneath */
 .credential {
@@ -3453,7 +3481,6 @@ section,
   display: inline-block;
 }
 
-/* Home page: compact cards; one at a time is in focus (initVoices in main.js) */
 .index-page .testimonials {
   padding: clamp(8rem, 24vh, 16rem) 0;
 }
@@ -3465,6 +3492,7 @@ section,
   text-wrap: balance;
 }
 
+/* Home and About: compact cards; one at a time is in focus (initVoices in main.js) */
 .voices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
@@ -3489,14 +3517,14 @@ section,
   padding: 20px;
   background: var(--paper);
   border-radius: 12px;
-  box-shadow: var(--elevation-1);
-  /* the shadow keeps pace with the scale in initVoices. No color here: easing it
+  box-shadow: var(--elevation-1), var(--card-edge);
+  /* the shadow keeps pace with the lift in initVoices. No color here: easing it
      on the card as well as on the text inside stalls the text on a theme switch */
   transition: box-shadow 0.4s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.4s var(--ease-smooth);
 }
 
 .voice.is-focused {
-  box-shadow: var(--elevation-3);
+  box-shadow: var(--elevation-3), var(--card-edge);
 }
 
 .voice__by {
@@ -3539,35 +3567,39 @@ section,
   font: var(--text-caption-font);
 }
 
-/* The words around the key phrase: a soft bar per line at rest, text in focus.
+/* Quiet lines (quietLines in main.js), for the testimonials and the journey. The words
+   around the key phrase: a soft bar per line at rest, text in focus.
    The bar is registered so that it can ease. */
-@property --voice-bar {
+@property --quiet-bar {
   syntax: "<color>";
   inherits: false;
   initial-value: transparent;
 }
 
-.voice__line {
-  background: linear-gradient(transparent 22%, var(--voice-bar) 22% 78%, transparent 78%);
+.quiet-line {
+  background: linear-gradient(transparent 22%, var(--quiet-bar) 22% 78%, transparent 78%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  transition: color 0.4s var(--ease-smooth), --voice-bar 0.4s var(--ease-smooth);
+  transition: color 0.4s var(--ease-smooth), --quiet-bar 0.4s var(--ease-smooth);
 }
 
-.voice:not(.is-focused) .voice__line {
-  --voice-bar: color-mix(in srgb, var(--ink), transparent 88%);
+.voice:not(.is-focused) .quiet-line,
+.journey__stop.is-passed:not(:hover) .quiet-line {
+  --quiet-bar: color-mix(in srgb, var(--ink), transparent 88%);
   color: transparent;
 }
 
 /* The line under the key phrase: draws in with the focus. Cards that never take
-   focus (no script, reduced motion) have no .voice__line, and keep it. */
-.voice__quote em {
+   focus (no script, reduced motion) have no .quiet-line, and keep it. */
+.voice__quote em,
+.journey__words em {
   font-style: normal;
-  background: linear-gradient(var(--color), var(--color)) no-repeat 0 100% / 100% 2px;
+  background: linear-gradient(var(--hue, var(--color)), var(--hue, var(--color))) no-repeat 0 100% / 100% 2px;
   transition: color 0.4s var(--ease-smooth), background-size 0.4s var(--ease-smooth);
 }
 
-.voice:not(.is-focused) .voice__quote:has(.voice__line) em {
+.voice:not(.is-focused) .voice__quote:has(.quiet-line) em,
+.journey__stop.is-passed:not(:hover) .journey__words:has(.quiet-line) em {
   background-size: 0 2px;
 }
 
@@ -5328,6 +5360,15 @@ body.philosophy-page .essay__logs--single {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* the ending: the question, a pause, the answer, then the card; .essay pads the end */
+body.philosophy-page .essay > h2 + h2 {
+  margin-top: max(12rem, 40vh);
+}
+
+body.philosophy-page .essay > h2 + .essay__logs--single {
+  margin-block: 4rem 0;
+}
+
 body.philosophy-page .log-card {
   border-radius: 8px;
   background: var(--paper);
@@ -5366,6 +5407,51 @@ body.philosophy-page .log-card__head {
   margin: 0;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid color-mix(in srgb, var(--ink), transparent 92%);
+}
+
+/* The closing card: the booking button shares the header, and the card has the catch
+   of light the cards on About have */
+body.philosophy-page .log-card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-right: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink), transparent 92%);
+}
+
+body.philosophy-page .log-card__bar .log-card__head {
+  border-bottom: 0;
+}
+
+body.philosophy-page .log-card__bar .btn-fly {
+  flex: none;
+}
+
+body.philosophy-page .essay__logs--single .log-card {
+  border-radius: 16px; /* rounder than the button inside it */
+  box-shadow: var(--elevation-2), var(--card-edge);
+}
+
+/* the bullets sit under the header's dot, and the lines under its title */
+body.philosophy-page .essay__logs--single .log-card__list {
+  margin-inline: 0;
+}
+
+body.philosophy-page .essay__logs--single .log-card__row {
+  font: var(--text-caption-font);
+  grid-template-columns: 0.5em minmax(0, 1fr);
+  gap: 0.75em;
+}
+
+body.philosophy-page .essay__logs--single .log-card__row::before {
+  justify-self: center;
+}
+
+@media (hover: hover) {
+  body.philosophy-page .essay__logs--single .log-card:hover {
+    box-shadow: var(--elevation-3), var(--card-edge);
+  }
 }
 
 body.philosophy-page .log-card__dot {
@@ -5586,6 +5672,39 @@ body.philosophy-page.deck-unlocked .egg-toast {
 
   body.philosophy-page .log-card__row {
     gap: 0.75rem;
+  }
+
+  /* the title and the button share one line, from 360px up */
+  body.philosophy-page .log-card__bar {
+    gap: 0.5rem;
+    padding-right: 0.75rem;
+  }
+
+  body.philosophy-page .log-card__bar .log-card__head {
+    padding-right: 0;
+    letter-spacing: 0;
+  }
+
+  body.philosophy-page .log-card__bar .btn-fly {
+    --fly-pad: 0.75em;
+    --fly-size: 16px;
+    font-size: 14px;
+  }
+}
+
+/* the narrowest phones: the icon gives its room to the title */
+@media (max-width: 374px) {
+  body.philosophy-page .log-card__bar .btn-fly {
+    padding-left: var(--fly-pad);
+  }
+
+  body.philosophy-page .log-card__bar .btn-fly-icon {
+    display: none;
+  }
+
+  /* no icon to fly in, so the label stays put */
+  body.philosophy-page .log-card__bar .btn-fly .btn-fly-label {
+    transform: none;
   }
 }
 

@@ -27,7 +27,8 @@
     initHeadlineDrawLines .......... stamps a variant into .headline-draw__line
     syncHeadlineDrawTitleGroupLineWidths  match SVG width to the rendered heading
     initHeroHeadline ............... SplitText word reveal on the index hero h1
-    initVoices ..................... home testimonial cards: a soft focus moves between them
+    initVoices ..................... testimonial cards: a soft focus moves between them
+    initJourney .................... About: the year that counts with the scroll
     initDiagramTrigger ............. plays each .diagram-build once on view
     initBasicCustomCursor .......... GSAP quickTo cursor follower
     lenis .......................... smooth scroll, skipped for reduced motion
@@ -1159,7 +1160,25 @@ function initHeroHeadline() {
 document.addEventListener('DOMContentLoaded', initHeroHeadline);
 
 /**
- * Home testimonials: a soft focus moves from card to card, and the others
+ * Quiet lines: the words around each key phrase (<em>) rest as soft bars until their
+ * card has the focus (main.css). Wrapped here, so without this script, or with
+ * reduced motion, everything is plain text.
+ */
+function quietLines(texts) {
+  texts.forEach((text) => {
+    [...text.childNodes].forEach((node) => {
+      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) return;
+      const [, before, words, after] = node.data.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      const line = document.createElement('span');
+      line.className = 'quiet-line';
+      line.textContent = words;
+      node.replaceWith(before, line, after); // spaces stay outside, clear of the bar
+    });
+  });
+}
+
+/**
+ * Testimonials (home and About): a soft focus moves from card to card, and the others
  * rest as their key phrase among soft bars (their entrance is .autoShow, on the slot round each card). Hover or keyboard focus takes it over. On
  * phones, where the cards stack, the card nearest mid-screen has the focus.
  * Without GSAP, or under reduced motion, the cards are simply there.
@@ -1176,25 +1195,14 @@ function initVoices() {
   let inView = false;
   let held = false;
 
-  // The words around each key phrase rest as soft bars (main.css). Wrapped here,
-  // so without this script, or with reduced motion, every quote is plain text.
-  row.querySelectorAll('.voice__quote').forEach((quote) => {
-    [...quote.childNodes].forEach((node) => {
-      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) return;
-      const [, before, words, after] = node.data.match(/^(\s*)([\s\S]*?)(\s*)$/);
-      const line = document.createElement('span');
-      line.className = 'voice__line';
-      line.textContent = words;
-      node.replaceWith(before, line, after); // spaces stay outside, clear of the bar
-    });
-  });
+  quietLines(row.querySelectorAll('.voice__quote'));
 
   function focusCard(i) {
     if (i === current) return;
     current = i;
     cards.forEach((card, n) => {
       card.classList.toggle('is-focused', n === i);
-      gsap.to(card, { scale: n === i ? 1.03 : 1, duration: 0.4, ease: 'power2.inOut', overwrite: true });
+      gsap.to(card, { y: n === i ? -4 : 0, duration: 0.4, ease: 'power2.inOut', overwrite: true });
     });
   }
 
@@ -1240,6 +1248,127 @@ function initVoices() {
   }, { rootMargin: '-15% 0px' }).observe(row);
 }
 document.addEventListener('DOMContentLoaded', initVoices);
+
+/**
+ * Journeys (About): each stage counts through its own years as it crosses the reading
+ * line, and is lifted meanwhile. Stages come in readable and rest as quiet lines once
+ * passed. The year, the group, the bar and the focus all come from one scroll position,
+ * so they agree at any size.
+ */
+function initJourney() {
+  const root = document.querySelector('.journey');
+  if (!root || typeof gsap === 'undefined') return;
+
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NOW = new Date().getFullYear() + 1; // the end of this year
+  const face = root.querySelector('.journey__face');
+  const count = root.querySelector('.journey__count');
+  const year = root.querySelector('.journey__year');
+  const slots = [...root.querySelectorAll('.journey__slot')];
+  const legend = [...root.querySelectorAll('.journey__legend li')];
+  const list = root.querySelector('.journey__list');
+  const stops = [...root.querySelectorAll('.journey__stop')];
+  const froms = stops.map((stop) => parseFloat(stop.dataset.from));
+  const bars = [...root.querySelectorAll('.journey__bar span')].map((bar) => {
+    const from = Number(bar.dataset.from);
+    const to = Number(bar.dataset.to) || NOW;
+    bar.style.setProperty('--len', to - from);
+    return { bar, from, to };
+  });
+  const HUES = ['journey--bachelors', 'journey--masters', 'journey--brillio', 'journey--arcesium'];
+  let current = -1;
+  let reading = '2011';
+
+  root.classList.add('is-live');
+  if (!calm) quietLines(root.querySelectorAll('.journey__words, .journey__done li'));
+
+  // Like the Arcesium ticker: only the characters that change roll, up going
+  // forward in time and down going back. Each slot is a reel: its characters sit on
+  // numbered rows and the reel turns to one of them, so a change that comes mid-roll
+  // only moves the goal and the turn carries on from where it is.
+  const reels = slots.map((slot) => ({ slot, at: 0, goal: 0, rows: [{ el: slot.firstElementChild, row: 0 }] }));
+
+  function place(reel) {
+    const { at, goal } = reel;
+    reel.rows = reel.rows.filter(({ el, row }) => {
+      const passed = row <= Math.min(at, goal) - 1 || row >= Math.max(at, goal) + 1;
+      if (passed) el.remove();
+      else gsap.set(el, { yPercent: (row - at) * 110 });
+      return !passed;
+    });
+  }
+
+  function roll(text) {
+    if (text === reading) return;
+    const way = text === 'Now' || (reading !== 'Now' && text > reading) ? 1 : -1;
+    const resize = text === 'Now' || reading === 'Now'; // digits are all one width, letters are not
+    reels.forEach((reel, n) => {
+      const next = text[n] || '';
+      if (next === (reading[n] || '')) return;
+      if (calm) { reel.slot.firstElementChild.textContent = next; return; }
+      const turning = reel.at !== reel.goal;
+      reel.goal += way;
+      let to = reel.rows.find(({ row }) => row === reel.goal); // turning back to one still in view
+      if (!to) {
+        to = { el: document.createElement('span'), row: reel.goal };
+        reel.slot.append(to.el);
+        reel.rows.push(to);
+      }
+      to.el.textContent = next;
+      place(reel);
+      const move = { duration: 0.5, ease: turning ? 'power3.out' : 'power3.inOut', delay: turning ? 0 : (reels.length - 1 - n) * 0.05, overwrite: true };
+      gsap.to(reel, { at: reel.goal, ...move, onUpdate: place, onUpdateParams: [reel] });
+      if (resize) gsap.to(reel.slot, { width: `${to.el.offsetWidth / parseFloat(getComputedStyle(to.el).fontSize)}em`, ...move });
+    });
+    reading = text;
+  }
+
+  function update() {
+    // a stage takes over as it draws level with the year; on phones, where the year is above, at 60% of the screen
+    const pin = parseFloat(getComputedStyle(face).top);
+    face.classList.toggle('is-stuck', face.getBoundingClientRect().top <= pin + 1);
+    const level = pin + count.offsetTop;
+    const line = level > window.innerHeight * 0.3 ? level + 8 : window.innerHeight * 0.6;
+    const read = line - list.getBoundingClientRect().top; // the reading line, inside the list
+    const tops = stops.map((stop) => stop.offsetTop); // the list is their offset parent
+    const last = stops.length - 1;
+    const i = Math.max(0, tops.filter((top) => top <= read).length - 1);
+    const end = i === last ? tops[last] + window.innerHeight * 0.2 : tops[i + 1]; // the last one counts on as it leaves
+    const part = gsap.utils.clamp(0, 1, (read - tops[i]) / (end - tops[i]));
+    const now = froms[i] + ((i === last ? NOW : froms[i + 1]) - froms[i]) * part;
+
+    if (i !== current) {
+      current = i;
+      stops.forEach((stop, n) => {
+        stop.classList.toggle('is-focused', n === i);
+        stop.classList.toggle('is-passed', n < i);
+      });
+      const hue = HUES.find((name) => stops[i].classList.contains(name));
+      year.classList.remove(...HUES);
+      year.classList.add(hue);
+      legend.forEach((li) => li.classList.toggle('is-current', li.classList.contains(hue)));
+    }
+    roll(now >= NOW ? 'Now' : String(Math.floor(now)));
+    const lit = bars.filter(({ from }) => from <= now).length - 1; // a gap year belongs to the stage before it
+    bars.forEach(({ bar, from, to }, n) => {
+      bar.style.setProperty('--done', gsap.utils.clamp(0, 1, (now - from) / (to - from)));
+      bar.classList.toggle('is-current', n === lit);
+    });
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  const sizes = new ResizeObserver(() => { // fonts, rotation
+    root.style.setProperty('--start', `${count.offsetTop}px`);
+    root.style.setProperty('--end', `${count.offsetHeight - stops[stops.length - 1].offsetHeight}px`);
+    update();
+  });
+  sizes.observe(list);
+  sizes.observe(face);
+  sizes.observe(count);
+  update();
+}
+document.addEventListener('DOMContentLoaded', initJourney);
 
 /**
  * .diagram-build: play the build once, on a clock, when the figure scrolls
