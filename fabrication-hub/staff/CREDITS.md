@@ -12,3 +12,7 @@ Stock portraits standing in for the team in the mockup. The people have no link 
 | meera.jpg | https://unsplash.com/photos/a-smiling-woman-in-a-red-outfit-stands-outdoors-oMfyxkpV0vY |
 | sanjay.jpg | https://unsplash.com/photos/a-man-in-a-blue-collared-shirt-stands-outdoors-gpF7DaGlkZk |
 | nikhil.jpg | https://unsplash.com/photos/a-man-with-glasses-pointing-at-something-zMLvATSCqSM |
+| arjun.jpg | https://unsplash.com/photos/man-in-gray-and-black-checkered-sport-shirt-and-black-pants-outfit-k9tUQNeOfx0 |
+| imran.jpg | https://unsplash.com/photos/a-man-leaning-against-a-wall-with-his-arms-crossed-EIrp4pTz3cU |
+| nisha.jpg | https://unsplash.com/photos/woman-in-black-long-sleeve-shirt-leaning-on-brown-wooden-wall-e0CldfN99pM |
+| priya.jpg | https://unsplash.com/photos/woman-in-black-jacket-standing-on-street-during-daytime-8NwmlKxUsCc |
