@@ -3276,6 +3276,7 @@ section,
 
 .design-tiers__steps {
   --db-step: 200ms;
+  order: 1; /* after the caption, which sits under the discs */
   list-style: none;
   margin: 0;
   padding: 0;
@@ -3363,7 +3364,11 @@ section,
 }
 
 .design-tiers figcaption {
+  width: 100%;
+  max-width: 30rem; /* as wide as the discs */
+  justify-self: center;
   font: var(--text-caption-font);
+  text-wrap: pretty;
 }
 
 @media (max-width: 575px) {
@@ -3378,12 +3383,18 @@ section,
 @media (min-width: 992px) {
   .design-tiers {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: center;
     column-gap: 4rem;
   }
 
-  .design-tiers figcaption {
-    grid-column: 1 / -1;
+  /* the cards span both rows, so the discs and caption center beside them */
+  .design-tiers__rings {
+    align-self: end;
+  }
+
+  .design-tiers__steps {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
 }
 
