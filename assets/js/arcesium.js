@@ -171,7 +171,7 @@
           const em = parseFloat(getComputedStyle(word).fontSize);
           const mid = (chars.length - 1) / 2;
           // On a phone the name wraps under other words: both rows then go below it
-          const wrapped = word.getBoundingClientRect().top - word.parentElement.getBoundingClientRect().top > em * 0.5;
+          const wrapped = word.getBoundingClientRect().top - word.closest('.credential').getBoundingClientRect().top > em * 0.5;
           bob.play();
           gsap.timeline()
             .to(chars, { scaleY: 0.7, transformOrigin: '50% 80%', duration: 0.12, ease: 'power2.in', stagger: 0.035, overwrite: true })
@@ -394,7 +394,39 @@
     tidy = gsap.delayedCall(2.6, reset); // longer than the slowest way out
   }
 
+  // A handwritten note, added a moment after the name is in view. Shown only where the
+  // effects run, and gone for good once one has been seen
+  const hint = document.querySelector('.credential__hint');
+  const note = hint.querySelector('.credential__note');
+  const strokes = hint.querySelectorAll('path');
+  hint.hidden = false;
+  strokes.forEach((path) => {
+    const length = path.getTotalLength();
+    // opacity too: a round cap shows as a dot before its line starts
+    gsap.set(path, { strokeDasharray: length, strokeDashoffset: length, opacity: 0 });
+  });
+  gsap.set(note, { clipPath: 'inset(-20% 100% -20% 0%)' });
+  const writing = gsap.timeline({ paused: true, delay: 0.7 })
+    .to(note, { clipPath: 'inset(-20% 0% -20% 0%)', duration: 1.1, ease: 'none' })
+    .set(strokes[0], { opacity: 1 }, '+=0.15')
+    .to(strokes[0], { strokeDashoffset: 0, duration: 0.4, ease: 'power1.inOut' })
+    .set(strokes[1], { opacity: 1 }, '+=0.08')
+    .to(strokes[1], { strokeDashoffset: 0, duration: 0.25, ease: 'power1.out' });
+  const inView = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    inView.disconnect();
+    writing.restart(true);
+  }, { rootMargin: '0px 0px -30% 0px' });
+  inView.observe(company);
+
+  function dismissHint() {
+    inView.disconnect();
+    writing.kill();
+    gsap.to(hint, { opacity: 0, duration: 0.3, onComplete: () => { hint.hidden = true; } });
+  }
+
   company.addEventListener('pointerenter', (e) => {
+    if (!hint.hidden) dismissHint();
     play();
     // A tap has no hover to end, so it gets a fixed time
     if (e.pointerType === 'touch') tidy = gsap.delayedCall(2.8, stop);

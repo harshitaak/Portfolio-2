@@ -3428,6 +3428,61 @@ section,
   cursor: default;
 }
 
+.credential__spot {
+  position: relative;
+  display: inline-block;
+}
+
+/* A note scribbled under the name after the page was set, with an arrow up to it. Out
+   of the flow, so nothing moves when it goes. arcesium.js writes it. */
+.credential__hint {
+  position: absolute;
+  top: 92%;
+  left: 34%;
+  color: color-mix(in srgb, var(--ink), transparent 25%);
+  rotate: -4deg;
+  pointer-events: none;
+}
+
+.credential__hint[hidden] {
+  display: none;
+}
+
+.credential__hint svg {
+  display: block;
+  width: 40px;
+  height: 44px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.credential__note {
+  position: absolute;
+  top: 24px;
+  left: 44px;
+  padding-inline: 2px 6px; /* the last letter leans past its box */
+  font: 500 26px/1.2 "Caveat", cursive;
+  white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+  /* mirrored: there is no room for the words on the right */
+  .credential__hint {
+    left: 45%;
+  }
+
+  .credential__hint svg {
+    scale: -1 1;
+  }
+
+  .credential__note {
+    left: auto;
+    right: 44px;
+  }
+}
+
 /* Hover effects on the company name (arcesium.js). GSAP drives the colours, so
    the site-wide colour easing is off */
 .credential__company * {
