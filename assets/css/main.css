@@ -3188,6 +3188,7 @@ section,
   transition: translate 0.4s cubic-bezier(0.65, 0, 0.35, 1), box-shadow 0.4s cubic-bezier(0.65, 0, 0.35, 1),
     opacity 0.6s ease, transform 0.6s ease, background-color 0.4s var(--ease-smooth) !important;
   position: relative;
+  isolation: isolate; /* keeps the heart's ripples under the icon but over the page */
   box-shadow: var(--elevation-1), var(--card-edge);
   border-radius: 16px;
 }
@@ -3197,7 +3198,12 @@ section,
   line-height: 0;
 }
 
+.interests .features-item:has(.lucide-bike) {
+  overflow: hidden; /* it rides out past the edge */
+}
+
 .interests .features-item svg {
+  overflow: visible; /* initHobbies moves parts past the icon's edge */
   width: 42px !important;
   height: 42px !important;
 }
@@ -3525,12 +3531,13 @@ section,
   transform: scaleY(0);
 }
 
-/* Soft rings of light: one per note while the scale plays (.ripple), and two that
-   breathe slowly under the pointer (::before, ::after) to invite the press.
+/* Soft rings of light: one per note while the scale plays, and per heartbeat on the
+   Humane Design card (.ripple, see sendRipple), and two that breathe slowly under
+   the pointer (::before, ::after) to invite the press.
    Drawn at full size and scaled up to it, so the glow widens as it spreads. */
 .scale-player::before,
 .scale-player::after,
-.scale-player .ripple {
+.ripple {
   position: absolute;
   z-index: -1;
   top: 50%;

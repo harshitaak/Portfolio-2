@@ -29,6 +29,7 @@
     initHeroHeadline ............... SplitText word reveal on the index hero h1
     initVoices ..................... testimonial cards: a soft focus moves between them
     initJourney .................... About: the year that counts with the scroll
+    initHobbies .................... About: each hobby icon acts out its hobby
     initPlayScale .................. About: the play button moves with the scale it plays
     initDiagramTrigger ............. plays each .diagram-build once on view
     initBasicCustomCursor .......... GSAP quickTo cursor follower
@@ -1371,6 +1372,213 @@ function initJourney() {
 }
 document.addEventListener('DOMContentLoaded', initJourney);
 
+// A ring of light (.ripple in main.css) spreading from its middle, on a timeline
+const RIPPLE_TRAVEL = 0.78; // seconds it takes to spread and settle
+function sendRipple(tl, ripple, size, at) {
+  tl.fromTo(ripple, { scale: 0.22 }, { scale: size, duration: RIPPLE_TRAVEL, ease: 'sine.out' }, at)
+    .fromTo(ripple, { opacity: 1 }, { opacity: 0, duration: RIPPLE_TRAVEL, ease: 'power1.in', immediateRender: false }, at);
+}
+
+/**
+ * About, Hobbies: each icon acts out its hobby, once when its card scrolls into
+ * view and again under the pointer or a tap. The builders get the Lucide svg and
+ * an empty timeline; coordinates are in the icon's own 24 x 24 grid. Anything they
+ * add is invisible at rest, so the icon always comes back to how Lucide drew it.
+ * Pivots are set once, up front: changed mid-move, GSAP shifts the part to make up for it.
+ */
+function initHobbies() {
+  const cards = document.querySelectorAll('.interests .features-item');
+  if (!cards.length || typeof gsap === 'undefined') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  function add(parent, tag, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+    parent.appendChild(el);
+    return el;
+  }
+
+  const HOBBIES = {
+    // A strum: the guitar kicks and settles, and its strings shake across the neck
+    'lucide-guitar': function (svg, tl) {
+      const parts = svg.querySelectorAll('path');
+      const all = Array.from(parts);
+      const string = parts[0];
+      gsap.set(all, { svgOrigin: '8 16' });
+      tl.to(all, { rotation: -9, duration: 0.14, ease: 'power2.out' }, 0)
+        .to(all, { rotation: 0, duration: 1.1, ease: 'elastic.out(1.1, 0.35)' }, 0.14);
+      for (let i = 0; i < 12; i++) {
+        const swing = (i % 2 ? -1 : 1) * 0.9 * (1 - i / 12);
+        tl.to(string, { x: swing, y: swing, duration: 0.045, ease: 'sine.inOut' }, 0.14 + i * 0.045);
+      }
+      tl.to(string, { x: 0, y: 0, duration: 0.05 });
+      // two waves on each side of the neck, the second pair mirrored across it
+      [5, 8].forEach(function (r, i) {
+        const a = [13.5 + r * 0.94, 17.5 - r * 0.34];
+        const b = [13.5 + r * 0.34, 17.5 + r * 0.94];
+        [
+          { d: 'M' + a + 'A' + r + ' ' + r + ' 0 0 1 ' + b, x: 1, y: 0.5 },
+          { d: 'M' + [24 - a[1], 24 - a[0]] + 'A' + r + ' ' + r + ' 0 0 0 ' + [24 - b[1], 24 - b[0]], x: -0.5, y: -1 }
+        ].forEach(function (side) {
+          const wave = add(svg, 'path', { d: side.d, opacity: 0 });
+          tl.fromTo(wave, { x: -2 * side.x, y: -2 * side.y, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0.16 + i * 0.1)
+            .to(wave, { x: side.x, y: side.y, opacity: 0, duration: 0.45, ease: 'power1.in' }, 0.4 + i * 0.1);
+        });
+      });
+    },
+
+    // Across the card and out, back in from the other side, and a nod over the
+    // front wheel on braking
+    'lucide-bike': function (svg, tl, card) {
+      const bike = add(svg, 'g', {});
+      Array.from(svg.children).forEach(function (el) { if (el !== bike) bike.appendChild(el); });
+      gsap.set(bike, { svgOrigin: '18.5 21' });
+      // from the middle of the card to just past its edge, in the icon's units
+      function out() {
+        return (card.offsetWidth / 2 + svg.clientWidth) * 24 / svg.clientWidth;
+      }
+      tl.to(bike, { x: -2, duration: 0.18, ease: 'power2.out' }, 0)
+        .to(bike, { x: out, duration: 0.75, ease: 'power2.in' }, 0.18)
+        .fromTo(bike, { x: function () { return -out(); } }, { x: 0, duration: 1.05, ease: 'power2.out', immediateRender: false }, 1)
+        .to(bike, { rotation: 9, duration: 0.16, ease: 'power2.out' }, 1.8)
+        .to(bike, { rotation: 0, duration: 0.34, ease: 'bounce.out' }, 1.96);
+    },
+
+    // The palette tips, and its wells fill with the site's colors one after another
+    'lucide-palette': function (svg, tl) {
+      const parts = Array.from(svg.children);
+      // round the rim, from the left
+      const wells = parts.slice(1).sort(function (a, b) { return a.getAttribute('cx') - b.getAttribute('cx'); });
+      const paints = wells.map(function (well, i) {
+        const color = 'var(' + ['--color-2', '--color', '--color-3', '--ink'][i] + ')';
+        return add(svg, 'circle', {
+          cx: well.getAttribute('cx'), cy: well.getAttribute('cy'), r: 2,
+          style: 'fill: ' + color + '; stroke: none', opacity: 0
+        });
+      });
+      gsap.set(parts.concat(paints), { svgOrigin: '12 12' });
+      tl.to(parts.concat(paints), { rotation: -14, duration: 0.3, ease: 'power2.out' }, 0)
+        .to(parts.concat(paints), { rotation: 0, duration: 0.9, ease: 'elastic.out(1, 0.45)' }, 0.75);
+      paints.forEach(function (paint, i) {
+        tl.set(paint, { opacity: 1 }, 0.12 + i * 0.11)
+          .fromTo(paint, { attr: { r: 0 } }, { attr: { r: 2 }, duration: 0.4, ease: 'back.out(3)' }, 0.12 + i * 0.11)
+          .to(paint, { attr: { r: 0 }, duration: 0.25, ease: 'power2.in' }, 1.35 + i * 0.07)
+          .set(paint, { opacity: 0 }, 1.6 + i * 0.07);
+      });
+    },
+
+    // The hand lifts the heart, which beats twice, lub-dub, lub-dub, and sends out
+    // the play button's rings of light
+    'lucide-hand-heart': function (svg, tl, card) {
+      const parts = svg.querySelectorAll('path');
+      const heart = parts[1];
+      const hand = [parts[0], parts[2], parts[3]];
+      const glow = add(svg, 'path', { d: heart.getAttribute('d'), fill: 'currentColor', stroke: 'none', opacity: 0 });
+      const both = [heart, glow];
+      gsap.set(both, { svgOrigin: '16 8' });
+      tl.to(hand, { y: 1, duration: 0.25, ease: 'power2.out' }, 0)
+        .to(both, { y: -1.2, duration: 0.25, ease: 'power2.out' }, 0);
+      [0.25, 0.85].forEach(function (at) {
+        [[0, 1.2, 0.5], [0.17, 1.12, 0.3]].forEach(function (beat) {
+          tl.to(both, { scale: beat[1], duration: 0.08, ease: 'power2.out' }, at + beat[0])
+            .to(both, { scale: 1, duration: 0.09, ease: 'power1.in' }, at + beat[0] + 0.08)
+            .to(glow, { opacity: beat[2], duration: 0.08 }, at + beat[0])
+            .to(glow, { opacity: 0.12, duration: 0.09 }, at + beat[0] + 0.08);
+          const ripple = document.createElement('span');
+          ripple.className = 'ripple';
+          card.appendChild(ripple);
+          // from the middle of the heart, wherever the icon sits in the card
+          tl.set(ripple, {
+            left: function () { return svg.getBoundingClientRect().left - card.getBoundingClientRect().left + svg.clientWidth * 16 / 24; },
+            top: function () { return svg.getBoundingClientRect().top - card.getBoundingClientRect().top + svg.clientHeight * 7 / 24; }
+          }, 0);
+          sendRipple(tl, ripple, beat[0] ? 0.4 : 0.5, at + beat[0]); // small enough for the card
+        });
+      });
+      tl.to(glow, { opacity: 0, duration: 0.3 }, 1.3)
+        .to(hand.concat(both), { y: 0, duration: 0.4, ease: 'power2.inOut' }, 1.3);
+    },
+
+    // Four beats: the headphones nod, levels jump between the cups, and the sound
+    // pans from ear to ear
+    'lucide-headphones': function (svg, tl) {
+      const BEAT = 0.36;
+      const phones = svg.querySelector('path');
+      const levels = [10.2, 12, 13.8].map(function (x) {
+        return add(svg, 'path', { d: 'M' + x + ' 20.5v-6', 'stroke-width': 1.2, opacity: 0 });
+      });
+      const all = [phones].concat(levels);
+      gsap.set(phones, { svgOrigin: '12 14' });
+      gsap.set(levels, { svgOrigin: '12 20.5', scaleY: 0 });
+      tl.to(levels, { opacity: 1, duration: 0.08 }, 0);
+      for (let i = 0; i < 4; i++) {
+        const at = i * BEAT;
+        const side = i % 2 ? 1 : -1;
+        tl.to(all, { y: 1.4, duration: 0.1, ease: 'power2.out' }, at)
+          .to(all, { y: 0, duration: BEAT - 0.1, ease: 'power1.inOut' }, at + 0.1)
+          .to(phones, { rotation: 5 * side, duration: 0.12, ease: 'power2.out' }, at)
+          .to(phones, { rotation: 0, duration: BEAT - 0.12, ease: 'power1.inOut' }, at + 0.12);
+        levels.forEach(function (level, b) {
+          tl.to(level, { scaleY: [1, 0.55, 0.8][(b + i) % 3], duration: 0.09, ease: 'power2.out' }, at)
+            .to(level, { scaleY: 0.25, duration: 0.09, ease: 'power1.in' }, at + 0.09)
+            .to(level, { scaleY: [0.4, 0.75, 0.5][(b + i) % 3], duration: 0.08, ease: 'power2.out' }, at + 0.18)
+            .to(level, { scaleY: 0.2, duration: 0.1, ease: 'power1.in' }, at + 0.26);
+        });
+        const x = 12 + 12.5 * side;
+        const wave = add(svg, 'path', { d: 'M' + x + ' 14.5a4.5 4.5 0 0 ' + (side > 0 ? 1 : 0) + ' 0 6', opacity: 0 });
+        tl.fromTo(wave, { x: -0.5 * side, opacity: 1 }, { x: 2.5 * side, opacity: 0, duration: 0.5, ease: 'power1.out', immediateRender: false }, at + 0.05);
+      }
+      tl.to(levels, { scaleY: 0, duration: 0.12, ease: 'power2.in' }, 4 * BEAT)
+        .set(levels, { opacity: 0 }, 4 * BEAT + 0.12);
+    },
+
+    // A slow breath: the lid comes down, rests, and lifts on a widening ring of light
+    'lucide-eye': function (svg, tl) {
+      const lids = svg.querySelector('path');
+      const iris = svg.querySelector('circle');
+      const drawn = lids.getAttribute('d');
+      const open = 'M2.06 12C5.72 2.8 18.28 2.8 21.94 12C18.28 21.2 5.72 21.2 2.06 12';
+      const shut = 'M2.06 12C5.72 20 18.28 20 21.94 12C18.28 20 5.72 20 2.06 12';
+      const rings = [0, 1].map(function () { return add(svg, 'circle', { cx: 12, cy: 12, r: 3, 'stroke-width': 1, opacity: 0 }); });
+      tl.set(lids, { attr: { d: open } }, 0)
+        .to(lids, { attr: { d: shut }, duration: 0.5, ease: 'sine.inOut' }, 0)
+        .to(iris, { attr: { r: 0 }, duration: 0.22, ease: 'power2.in' }, 0.08)
+        .set(iris, { opacity: 0 }, 0.3)
+        .to(lids, { attr: { d: open }, duration: 0.5, ease: 'sine.inOut' }, 0.85)
+        .set(iris, { opacity: 1 }, 1.05)
+        .to(iris, { attr: { r: 3 }, duration: 0.5, ease: 'back.out(2.5)' }, 1.05)
+        .set(lids, { attr: { d: drawn } }, 1.36);
+      rings.forEach(function (ring, i) {
+        tl.fromTo(ring, { attr: { r: 3 }, opacity: 0.9 }, { attr: { r: 17 }, opacity: 0, duration: 1.1, ease: 'power1.out', immediateRender: false }, 1.15 + i * 0.25);
+      });
+    }
+  };
+
+  const io = 'IntersectionObserver' in window && new IntersectionObserver(function (entries) {
+    let turn = 0;
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      io.unobserve(entry.target);
+      // after the card has faded in, one after another along the row
+      gsap.delayedCall(0.6 + 0.25 * turn++, entry.target.playHobby);
+    });
+  }, { threshold: 0.8 });
+
+  cards.forEach(function (card) {
+    const svg = card.querySelector('svg');
+    const name = svg && Object.keys(HOBBIES).find(function (key) { return svg.classList.contains(key); });
+    if (!name) return;
+    const tl = gsap.timeline({ paused: true });
+    HOBBIES[name](svg, tl, card);
+    // invalidate: the bike and the ripples measure the card afresh
+    card.playHobby = function () { if (!tl.isActive()) tl.invalidate().restart(); };
+    card.addEventListener('pointerenter', card.playHobby);
+    if (io) io.observe(card);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initHobbies);
+
 /**
  * About, "Built with": the play button moves in time with the scale that
  * sound.js plays from it. The triangle gives way to three bars that jump and a
@@ -1384,7 +1592,6 @@ function initPlayScale() {
 
   const NOTES = 8;
   const STEP = 0.16; // seconds between notes, as in sound.js
-  const TRAVEL = 0.78; // seconds a wave takes to spread and settle
   let tl;
 
   function build() {
@@ -1393,7 +1600,7 @@ function initPlayScale() {
     const circle = ring.querySelector('circle');
     const bars = button.querySelectorAll('.bars span');
     // enough waves for the ones still travelling when the next note plays
-    const ripples = Array.from({ length: Math.ceil(TRAVEL / STEP) }, function () {
+    const ripples = Array.from({ length: Math.ceil(RIPPLE_TRAVEL / STEP) }, function () {
       const ripple = document.createElement('span');
       ripple.className = 'ripple';
       button.before(ripple);
@@ -1419,9 +1626,8 @@ function initPlayScale() {
       const climb = i / (NOTES - 1);
       const ripple = ripples[i % ripples.length];
       tl.to(button, { scale: 0.9, duration: 0.04, ease: 'power2.out' }, at)
-        .to(button, { scale: 1, duration: 0.11, ease: 'power2.out' }, at + 0.04)
-        .fromTo(ripple, { scale: 0.22 }, { scale: 0.7 + 0.3 * climb, duration: TRAVEL, ease: 'sine.out' }, at)
-        .fromTo(ripple, { opacity: 1 }, { opacity: 0, duration: TRAVEL, ease: 'power1.in' }, at);
+        .to(button, { scale: 1, duration: 0.11, ease: 'power2.out' }, at + 0.04);
+      sendRipple(tl, ripple, 0.7 + 0.3 * climb, at);
       bars.forEach(function (bar, b) {
         const peak = 0.5 + 0.5 * climb - 0.15 * ((b + i) % 3);
         tl.to(bar, { scaleY: peak, duration: 0.06, ease: 'power2.out' }, at)
