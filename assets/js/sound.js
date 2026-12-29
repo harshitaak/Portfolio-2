@@ -21,6 +21,8 @@
                                  open | close | signature
                                  ("open" plays as "close" while aria-expanded="true")
     data-hover                   adds a faint hover tone
+    .index-page .header-tools    gets a handwritten note under its button (the menu on phones) until the
+                                 visitor has turned sound on or off once
     <html data-sound-preview>    plays even while sound is off (the options page)
 
   SCRIPT — window.uiSound
@@ -329,6 +331,7 @@
     on = !on;
     write(PREF_KEY, on ? 'on' : 'off');
     syncToggles();
+    dropNote();
     // Turning it on answers with the sound the CTAs will make.
     if (on) pressAndRelease({ el: el });
   }
@@ -341,10 +344,30 @@
     toneFilter.frequency.setTargetAtTime(toneHz(), ctx.currentTime, 0.01);
   }
 
+  /* The note under the header's button on the home page, which loads its font,
+     for visitors who have not chosen yet */
+  let soundNote = null;
+
+  function addNote() {
+    const tools = document.querySelector('.index-page .header-tools');
+    if (!tools || read(PREF_KEY) !== null) return;
+    soundNote = document.createElement('span');
+    soundNote.className = 'sound-note';
+    soundNote.setAttribute('aria-hidden', 'true');
+    soundNote.innerHTML = '<svg viewBox="0 0 44 48" fill="none"><path d="M41 42C24 45 9 34 12 7"/>' +
+      '<path d="M4 15C7 12 10 9 12.5 5C15 9 18 12 22 14"/></svg><span>better with sound</span>';
+    tools.appendChild(soundNote);
+  }
+
+  function dropNote() {
+    if (soundNote) soundNote.classList.add('is-gone');
+  }
+
   // Another tab, or a page restored from the back/forward cache.
   function refresh() {
     on = read(PREF_KEY) === 'on';
     syncToggles();
+    if (read(PREF_KEY) !== null) dropNote();
   }
   window.addEventListener('storage', function (e) { if (e.key === PREF_KEY) refresh(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
@@ -541,6 +564,7 @@
   window.addEventListener('load', watchCarousels);
 
   syncToggles();
+  addNote();
   playArrival();
 
   window.uiSound = {

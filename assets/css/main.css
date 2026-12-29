@@ -3448,7 +3448,8 @@ section,
   display: none;
 }
 
-.credential__hint svg {
+.credential__hint svg,
+.sound-note svg {
   display: block;
   width: 40px;
   height: 44px;
@@ -4631,9 +4632,48 @@ html:not(.light-mode) .sun-and-moon>.moon>circle {
   display: none;
 }
 
+/* Home page: a note scribbled under the header's button until the visitor has chosen sound
+   or silence, set like the one under Arcesium. sound.js writes it. */
+.header-tools {
+  position: relative;
+}
+
+.sound-note {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -4px;
+  color: color-mix(in srgb, var(--ink), transparent 25%);
+  rotate: -4deg;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.sound-note.is-gone,
+.mobile-nav-active .sound-note {
+  opacity: 0;
+}
+
+.sound-note svg {
+  scale: -1 1;
+}
+
+.sound-note span {
+  position: absolute;
+  top: 24px;
+  right: 44px;
+  padding-inline: 2px 6px; /* the last letter leans past its box */
+  font: 500 26px/1.2 "Caveat", cursive;
+  white-space: nowrap;
+}
+
 /* Mobile: the bar has no room for it, so it is a row in the menu sheet, set
    like the links above it. The icon stands where their arrow does. */
 @media (max-width: 767px) {
+  /* the note points at the menu instead */
+  .sound-note {
+    left: 33px;
+  }
+
   .nav-sound {
     margin-top: 8px;
     padding-top: 8px;
