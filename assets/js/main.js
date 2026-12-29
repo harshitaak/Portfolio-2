@@ -1928,6 +1928,7 @@ const lenis = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch') return;
+    if (!(e.buttons & 1)) release();
     pointer = { x: e.clientX, y: e.clientY };
     if (window.innerWidth - pointer.x < REACH || near.to) wake();
   }, { passive: true });
@@ -1962,14 +1963,20 @@ const lenis = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     wake();
   });
   bar.addEventListener('pointermove', function (e) {
-    if (grab !== null && (e.movementY || e.movementX)) dragTo(e.clientY);
+    if (grab !== null && (e.buttons & 1) && (e.movementY || e.movementX)) dragTo(e.clientY);
   });
-  bar.addEventListener('lostpointercapture', function () {
+  function release() {
+    if (grab === null) return;
     grab = null;
     squash.to = 0;
     bar.classList.remove('is-held');
     wake();
-  });
+  }
+  // Any of these can be the only one to arrive: a quick press and release can
+  // end before the capture has begun, and then it is never reported as lost
+  bar.addEventListener('lostpointercapture', release);
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
 
   const watch = new ResizeObserver(measure);
   watch.observe(bar);
