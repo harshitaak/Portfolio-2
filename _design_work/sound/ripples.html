@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Ripple options</title>
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+  <link href="../../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <style>
+    .options {
+      max-width: 1040px;
+    }
+
+    .options .lead-text {
+      font: var(--text-body-font);
+      margin: 0;
+    }
+
+    .options__section {
+      font: var(--text-title-font);
+      font-family: var(--heading-font);
+      margin: 64px 0 24px;
+    }
+
+    .slow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font: var(--text-caption-font);
+      cursor: pointer;
+    }
+
+    .slow input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color);
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 32px;
+      align-items: center;
+      border-top: 1px solid color-mix(in srgb, var(--ink), transparent 80%);
+    }
+
+    .option h3 {
+      font: var(--text-subtitle-font);
+      margin: 0 0 4px;
+    }
+
+    .option p {
+      font: var(--text-caption-font);
+      color: color-mix(in srgb, var(--ink), var(--paper) 25%);
+      margin: 0 0 24px;
+      max-width: 52ch;
+    }
+
+    .site-uses.live {
+      display: block;
+    }
+
+    dl.site-uses.live {
+      margin-top: 40px;
+    }
+
+    /* the same button three times the size, playing along */
+    .big {
+      display: grid;
+      place-items: center;
+      height: 300px;
+    }
+
+    .big .scale-player {
+      zoom: 3;
+      margin: 0;
+    }
+
+    .styles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 24px;
+      border-top: 1px solid color-mix(in srgb, var(--ink), transparent 80%);
+    }
+
+    .styles .big {
+      height: 200px;
+    }
+
+    .styles .scale-player {
+      zoom: 2;
+    }
+
+    .styles p {
+      font: var(--text-caption-font);
+      text-align: center;
+      margin: 0;
+    }
+
+    /* ---- Ripples. The default, Blue glow, is the one in main.css. ---- */
+
+    /* the ridges: lit from above, with the reverse on their inner side */
+    .r-ridge .scale-player {
+      --wave-light: oklch(100% 0 0 / 0.2);
+      --wave-shade: oklch(0% 0 0 / 0.5);
+    }
+
+    .light-mode .r-ridge .scale-player {
+      --wave-light: oklch(100% 0 0 / 0.8);
+      --wave-shade: oklch(0% 0 0 / 0.24);
+    }
+
+    .r-ridge .scale-player .ripple {
+      box-shadow: 0 3px 6px var(--wave-shade), inset 0 1px 0 var(--wave-light);
+    }
+
+    .r-ridge .scale-player .ripple::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      box-shadow: inset 0 3px 6px var(--wave-shade), 0 1px 0 var(--wave-light);
+    }
+
+    /* the ridges, with blue light along their edges */
+    .r-ridge.r-blue-light .scale-player {
+      --wave-light: var(--color);
+    }
+
+    /* the ridges, made of blue */
+    .r-blue-ridge .scale-player .ripple::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 7px solid color-mix(in oklch, var(--color) 45%, transparent);
+      border-radius: 50%;
+    }
+
+    /* the earlier ones grew from the button's own size */
+    :is(.r-shadow, .r-line, .r-disc) .scale-player .ripple {
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      box-shadow: none;
+    }
+
+    .r-shadow .scale-player .ripple {
+      box-shadow: var(--elevation-2), var(--card-edge);
+    }
+
+    .r-line .scale-player .ripple {
+      border: 1.5px solid var(--color);
+    }
+
+    .r-disc .scale-player .ripple {
+      background: var(--color);
+    }
+
+    /* ---- Buttons. The default is the one in main.css. ---- */
+
+    .b-solid.site-uses button {
+      background: var(--color);
+      color: var(--paper);
+      box-shadow: var(--elevation-1);
+    }
+
+    .b-solid.site-uses .ring {
+      stroke: var(--paper);
+    }
+
+    .b-hollow.site-uses button,
+    .b-outline.site-uses button {
+      background: var(--paper);
+      border: 1.5px solid var(--color);
+      box-shadow: none;
+    }
+
+    .b-hollow.site-uses button .lucide {
+      fill: none;
+    }
+
+    .b-soft.site-uses button {
+      box-shadow: var(--elevation-1), var(--card-edge);
+    }
+
+    @media (max-width: 767px) {
+      .option {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding-top: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor"></div>
+
+  <main class="main">
+    <div class="container options py-5">
+
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div>
+          <h1>Ripple options</h1>
+          <p class="lead-text">Press play on any of them. The small one is the real size, the big one is three times that.</p>
+          <label class="slow"><input type="checkbox" id="slow">Slow motion, without sound</label>
+        </div>
+        <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto"
+          aria-live="polite">
+          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+            <mask class="moon" id="moon-mask">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <circle cx="24" cy="10" r="6" fill="black" />
+            </mask>
+            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+            <g class="sun-beams">
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <div id="ripples"></div>
+
+      <h2 class="options__section">Buttons</h2>
+      <div class="styles" id="buttons"></div>
+
+    </div>
+  </main>
+
+  <script src="../../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/sound.js"></script>
+  <script src="https://unpkg.com/lucide@1.31.0"></script>
+  <script>lucide.createIcons();</script>
+  <script>
+    // How the earlier ripples moved: quick, one at a time, from the button's edge
+    const EARLY = { travel: 0.3, from: 1, to: 1.6, climb: 0.7, ease: 'power2.out', fade: 'power2.out' };
+    const WAVES = { travel: 0.78, from: 0.22, to: 0.7, climb: 0.3, ease: 'sine.out', fade: 'power1.in', dip: true };
+
+    const RIPPLES = [
+      ['On the site now'],
+      ['', 'Blue glow', 'No edges or shade. Soft rings of blue light spread and fade.', WAVES],
+      ['The other waves'],
+      ['r-ridge', 'Shadow ridges', 'Raised waves in the page, with a lit edge and a shaded edge.', WAVES],
+      ['r-ridge r-blue-light', 'Blue light', 'The same ridges and shade, with blue light along their edges.', WAVES],
+      ['r-ridge r-blue-ridge', 'Blue ridges', 'The ridges themselves are blue, and still raised by light and shade.', WAVES],
+      ['Earlier tries'],
+      ['r-shadow', 'Single shadow', 'The first shadow version: one quick lift of the card shadow per note.', EARLY],
+      ['r-line', 'Blue outlines', 'A thin blue ring per note, from when the button was an outline.', { ...EARLY, opacity: 0.9 }],
+      ['r-disc', 'Blue discs', 'A solid blue circle that grows and fades, from the first animated version.', { ...EARLY, opacity: 0.45 }]
+    ];
+
+    const BUTTONS = [
+      ['', 'Raised, stronger shadow. On the site now'],
+      ['b-soft', 'Raised, same shadow as the cards'],
+      ['b-outline', 'Outline, solid triangle'],
+      ['b-hollow', 'Outline, hollow triangle'],
+      ['b-solid', 'Solid blue']
+    ];
+
+    const PLAYER = '<span class="scale-player"><button type="button" aria-label="Play the scale">' +
+      '<svg class="ring" viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="1"/></svg>' +
+      '<span class="bars"><span></span><span></span><span></span></span><i data-lucide="play" aria-hidden="true"></i></button></span>';
+
+    // As initPlayScale in main.js, with the ripple's movement passed in
+    function build(player, wave) {
+      const NOTES = 8, STEP = 0.16, end = NOTES * STEP;
+      const button = player.querySelector('button');
+      const icon = player.querySelector('.lucide');
+      const ring = player.querySelector('.ring');
+      const bars = player.querySelectorAll('.bars span');
+      const ripples = Array.from({ length: Math.ceil(wave.travel / STEP) }, function () {
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        button.before(ripple);
+        return ripple;
+      });
+      const tl = gsap.timeline({
+        paused: true,
+        onStart: function () { player.classList.add('is-playing'); },
+        onComplete: function () { player.classList.remove('is-playing'); }
+      });
+      tl.to(icon, { scale: 0, rotation: 90, duration: 0.08, ease: 'power2.in' }, 0)
+        .fromTo(bars, { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.08)
+        .set(ring, { opacity: 1 }, 0)
+        .fromTo(ring.querySelector('circle'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: end, ease: 'none', autoRound: false }, 0);
+      for (let i = 0; i < NOTES; i++) {
+        const at = i * STEP, climb = i / (NOTES - 1), ripple = ripples[i % ripples.length];
+        if (wave.dip) {
+          tl.to(button, { scale: 0.9, duration: 0.04, ease: 'power2.out' }, at)
+            .to(button, { scale: 1, duration: 0.11, ease: 'power2.out' }, at + 0.04);
+        }
+        tl.fromTo(ripple, { scale: wave.from }, { scale: wave.to + wave.climb * climb, duration: wave.travel, ease: wave.ease }, at)
+          .fromTo(ripple, { opacity: wave.opacity || 1 }, { opacity: 0, duration: wave.travel, ease: wave.fade }, at);
+        bars.forEach(function (bar, b) {
+          tl.to(bar, { scaleY: 0.5 + 0.5 * climb - 0.15 * ((b + i) % 3), duration: 0.06, ease: 'power2.out' }, at)
+            .to(bar, { scaleY: 0.25, duration: 0.09, ease: 'power1.in' }, at + 0.06);
+        });
+      }
+      return tl.to(bars, { scaleY: 0, duration: 0.1, stagger: 0.02 }, end)
+        .to(ring, { opacity: 0, scale: 1.25, duration: 0.3, ease: 'power2.out' }, end)
+        .fromTo(icon, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.5)', immediateRender: false }, end + 0.14);
+    }
+
+    // After main.js has looked for a play button of its own, so it doesn't animate one of these too
+    window.addEventListener('load', function () {
+      const slow = document.getElementById('slow');
+      const groups = [];
+      let current = null;
+
+      RIPPLES.forEach(function (r) {
+        if (r.length === 1) {
+          document.getElementById('ripples').insertAdjacentHTML('beforeend', '<h2 class="options__section">' + r[0] + '</h2>');
+          return;
+        }
+        const el = document.createElement('div');
+        el.className = 'option ' + r[0];
+        el.innerHTML = '<div><h3>' + r[1] + '</h3><p>' + r[2] + '</p><dl class="site-uses live"><div><dt>Sounds in A major' + PLAYER + '</dt></div></dl></div>' +
+          '<div class="site-uses live"><div class="big">' + PLAYER + '</div></div>';
+        document.getElementById('ripples').append(el);
+        groups.push([el, r[3]]);
+      });
+
+      BUTTONS.forEach(function (b) {
+        const el = document.createElement('div');
+        el.innerHTML = '<div class="site-uses live ' + b[0] + '"><div class="big">' + PLAYER + '</div></div><p>' + b[1] + '</p>';
+        document.getElementById('buttons').append(el);
+        groups.push([el, WAVES]);
+      });
+
+      lucide.createIcons();
+
+      const buttons = document.querySelectorAll('.scale-player button');
+      // data-play-scale is what sound.js plays the scale from
+      function syncSound() {
+        buttons.forEach(function (b) { b.toggleAttribute('data-play-scale', !slow.checked); });
+      }
+      slow.addEventListener('change', syncSound);
+      syncSound();
+
+      groups.forEach(function (g) {
+        const tls = Array.from(g[0].querySelectorAll('.scale-player'), function (p) { return build(p, g[1]); });
+        g[0].addEventListener('click', function (e) {
+          if (!e.target.closest('.scale-player button')) return;
+          // one at a time, as the sound is
+          if (current && current[0].isActive()) return;
+          current = tls;
+          tls.forEach(function (tl) { tl.timeScale(slow.checked ? 0.2 : 1).restart(); });
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

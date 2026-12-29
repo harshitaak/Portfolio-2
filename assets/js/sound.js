@@ -21,6 +21,7 @@
                                  open | close | signature
                                  ("open" plays as "close" while aria-expanded="true")
     data-hover                   adds a faint hover tone
+    data-play-scale              plays the scale when pressed, even while sound is off
     .index-page .header-tools    gets a handwritten note under its button (the menu on phones) until the
                                  visitor has turned sound on or off once
     <html data-sound-preview>    plays even while sound is off (the options page)
@@ -30,7 +31,8 @@
                                  el sets the stereo position, unless pan (-1 left to
                                  1 right) gives it; note (0 up) picks a
                                  step of the scale for "detent"; flat skips the
-                                 pitch variation
+                                 pitch variation; force plays while sound is off, for
+                                 something the visitor has asked to hear
     isOn(), toggle()
     get(key), set(key, value)    key: "volume" or "tone", 0 to 1; not remembered
     defaults                     { volume, tone }
@@ -52,7 +54,7 @@
   // Shortest gap between two plays of the same sound, so sweeping across the
   // nav doesn't turn into a buzz. Not detent: it steps through the scale, and a
   // dropped one would skip a note.
-  const MIN_GAP_MS = { hover: 60, section: 250 };
+  const MIN_GAP_MS = { hover: 60, section: 250, scale: 2000 };
 
   // What sounds without any markup, as [selector, sound]. data-sound wins over these.
   const AUTO = [
@@ -267,6 +269,19 @@
       noise(out, t, { freq: 2400 * v, q: 1.2, peak: 0.07, length: 0.012 });
       tone(out, t, { freq: note(1, 4) * v, peak: 0.03, length: 0.04 });
     },
+    scale(out, t) {
+      // A up to the next A, every note, running from left to right.
+      for (let i = 0; i < 8; i++) {
+        let dest = out;
+        if (ctx.createStereoPanner) {
+          dest = ctx.createStereoPanner();
+          dest.pan.value = 0.8 * (2 * i / 7 - 1);
+          dest.connect(out);
+        }
+        // 0.16 s apart, as initPlayScale in main.js moves
+        tone(dest, t + i * 0.16, { type: 'triangle', freq: note(i, 4), peak: 0.24, attack: 0.004, length: i === 7 ? 0.6 : 0.3 });
+      }
+    },
     signature(out, t) {
       // A, C#, E. No variation: the motif should be the same every time.
       [0, 2, 4].forEach(function (step, i) {
@@ -298,7 +313,7 @@
 
   function play(name, opts) {
     opts = opts || {};
-    if (!(on || preview) || !SOUNDS[name] || document.hidden || !ensureContext()) return;
+    if (!(on || preview || opts.force) || !SOUNDS[name] || document.hidden || !ensureContext()) return;
 
     const now = performance.now();
     if (now - (lastPlayed[name] || -1e4) < (MIN_GAP_MS[name] || 0)) return;
@@ -309,6 +324,7 @@
       return;
     }
     ctx.resume().then(function () {
+      if (opts.force) return fire(name, opts);
       if ((on || preview) && performance.now() - now < (name === 'arrive' ? ARRIVE_STALE_MS : STALE_MS)) fire(name, opts);
     }, function () { /* still blocked; stay silent */ });
   }
@@ -440,6 +456,10 @@
   document.addEventListener('click', function (e) {
     const btn = e.target.closest && e.target.closest('[data-sound-toggle]');
     if (btn) toggle(btn);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-play-scale]')) play('scale', { pan: 0, flat: true, force: true });
   });
 
   document.addEventListener('pointerover', function (e) {

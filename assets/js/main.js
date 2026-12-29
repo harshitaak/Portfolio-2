@@ -29,6 +29,7 @@
     initHeroHeadline ............... SplitText word reveal on the index hero h1
     initVoices ..................... testimonial cards: a soft focus moves between them
     initJourney .................... About: the year that counts with the scroll
+    initPlayScale .................. About: the play button moves with the scale it plays
     initDiagramTrigger ............. plays each .diagram-build once on view
     initBasicCustomCursor .......... GSAP quickTo cursor follower
     lenis .......................... smooth scroll, skipped for reduced motion
@@ -1369,6 +1370,78 @@ function initJourney() {
   update();
 }
 document.addEventListener('DOMContentLoaded', initJourney);
+
+/**
+ * About, "Built with": the play button moves in time with the scale that
+ * sound.js plays from it. The triangle gives way to three bars that jump and a
+ * ring that fills. Each note dips the button, which sends a ring of light out,
+ * further as the pitch climbs.
+ */
+function initPlayScale() {
+  const button = document.querySelector('[data-play-scale]');
+  if (!button || typeof gsap === 'undefined') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const NOTES = 8;
+  const STEP = 0.16; // seconds between notes, as in sound.js
+  const TRAVEL = 0.78; // seconds a wave takes to spread and settle
+  let tl;
+
+  function build() {
+    const icon = button.querySelector('.lucide'); // Lucide swaps the <i> after load
+    const ring = button.querySelector('.ring');
+    const circle = ring.querySelector('circle');
+    const bars = button.querySelectorAll('.bars span');
+    // enough waves for the ones still travelling when the next note plays
+    const ripples = Array.from({ length: Math.ceil(TRAVEL / STEP) }, function () {
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      button.before(ripple);
+      return ripple;
+    });
+    const end = NOTES * STEP;
+
+    // .is-playing rests the hover's own waves
+    const player = button.parentElement;
+    tl = gsap.timeline({
+      paused: true,
+      onStart: function () { player.classList.add('is-playing'); },
+      onComplete: function () { player.classList.remove('is-playing'); }
+    });
+    // the bars wait for the triangle to go, and the triangle for the bars
+    tl.to(icon, { scale: 0, rotation: 90, duration: 0.08, ease: 'power2.in' }, 0)
+      .fromTo(bars, { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.08)
+      .set(ring, { opacity: 1 }, 0)
+      .fromTo(circle, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: end, ease: 'none', autoRound: false }, 0);
+
+    for (let i = 0; i < NOTES; i++) {
+      const at = i * STEP;
+      const climb = i / (NOTES - 1);
+      const ripple = ripples[i % ripples.length];
+      tl.to(button, { scale: 0.9, duration: 0.04, ease: 'power2.out' }, at)
+        .to(button, { scale: 1, duration: 0.11, ease: 'power2.out' }, at + 0.04)
+        .fromTo(ripple, { scale: 0.22 }, { scale: 0.7 + 0.3 * climb, duration: TRAVEL, ease: 'sine.out' }, at)
+        .fromTo(ripple, { opacity: 1 }, { opacity: 0, duration: TRAVEL, ease: 'power1.in' }, at);
+      bars.forEach(function (bar, b) {
+        const peak = 0.5 + 0.5 * climb - 0.15 * ((b + i) % 3);
+        tl.to(bar, { scaleY: peak, duration: 0.06, ease: 'power2.out' }, at)
+          .to(bar, { scaleY: 0.25, duration: 0.09, ease: 'power1.in' }, at + 0.06);
+      });
+    }
+
+    tl.to(bars, { scaleY: 0, duration: 0.1, stagger: 0.02 }, end)
+      .to(ring, { opacity: 0, scale: 1.25, duration: 0.3, ease: 'power2.out' }, end)
+      .fromTo(icon, { scale: 0, rotation: -90 },
+        { scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2.5)', immediateRender: false }, end + 0.14);
+  }
+
+  button.addEventListener('click', function () {
+    if (!tl) build();
+    if (!tl.isActive()) tl.restart();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initPlayScale);
 
 /**
  * .diagram-build: play the build once, on a clock, when the figure scrolls
