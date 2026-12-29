@@ -35,6 +35,7 @@
     initBasicCustomCursor .......... GSAP quickTo cursor follower
     lenis .......................... smooth scroll, skipped for reduced motion
     initScrollPill ................. scroll bar that grows and glows as the pointer nears
+    initLiquidDot .................. the blue cursor stretches and melts into blue shapes
     Slides easter egg .............. seven clicks on Philosophy reveal Slides
     Analytics events ............... contact clicks, portfolio cards/filters, case-study scroll depth
 
@@ -844,7 +845,25 @@ function reportThemeModeToGA(theme) {
         activeButton.classList.remove('filter-active');
       }
       button.classList.add('filter-active');
+      placePill(true);
     }
+
+    // The pill behind the chosen filter: CSS slides it, one edge ahead of the other
+    function placePill(slide) {
+      const bar = isotopeItem.querySelector('.isotope-filters');
+      const button = bar && bar.querySelector('.filter-active');
+      if (!button) {
+        return;
+      }
+      const around = bar.getBoundingClientRect(), at = button.getBoundingClientRect();
+      bar.classList.toggle('is-leftward', at.left - around.left < parseFloat(bar.style.getPropertyValue('--pill-left')));
+      bar.classList.toggle('no-anim', !slide);
+      bar.style.setProperty('--pill-left', at.left - around.left + 'px');
+      bar.style.setProperty('--pill-right', around.right - at.right + 'px');
+    }
+    // Now, and again as the icons and font arrive or the window changes
+    const filterBar = isotopeItem.querySelector('.isotope-filters');
+    if (filterBar) new ResizeObserver(() => placePill(false)).observe(filterBar);
 
     // An unknown hash leaves the default filter untouched
     let hashButton = location.hash ? filterButtonFromHash() : null;
@@ -864,15 +883,25 @@ function reportThemeModeToGA(theme) {
     });
 
     isotopeItem.querySelectorAll('.isotope-filters li').forEach(function(filters) {
-      filters.addEventListener('click', function() {
-        setActiveFilter(this);
+      function choose() {
+        if (!initIsotope || filters.classList.contains('filter-active')) {
+          return;
+        }
+        setActiveFilter(filters);
         initIsotope.arrange({
-          filter: this.getAttribute('data-filter')
+          filter: filters.getAttribute('data-filter')
         });
         if (typeof aosInit === 'function') {
           aosInit();
         }
-      }, false);
+      }
+      // A mouse chooses on the press, with the sound. Touch waits for the tap, so a scroll doesn't.
+      filters.addEventListener('pointerdown', function(event) {
+        if (event.pointerType === 'mouse' && event.button === 0) {
+          choose();
+        }
+      });
+      filters.addEventListener('click', choose);
     });
 
     // Hash links followed from this same page don't reload it, so re-filter on hashchange too
@@ -1730,7 +1759,6 @@ const lenis = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   thumb.className = 'scroll-pill__thumb';
   label.className = 'scroll-pill__label';
   bar.setAttribute('aria-hidden', 'true');
-  bar.setAttribute('data-cursor', '');
   bar.append(thumb, label);
   document.body.append(bar);
 
@@ -1985,6 +2013,249 @@ const lenis = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   watch.observe(bar);
   watch.observe(document.body);
   measure();
+})();
+
+/**
+ * Liquid dot: the blue cursor as a drop of water.
+ *
+ * It trails a tail when it moves, and melts into solid blue shapes it comes
+ * near (SOLID below, and the scroll pill). In the filter bar on Projects it spreads
+ * into a wash behind the filter it is on. Every shape is a distance function,
+ * and a smooth minimum between two of them grows the neck that joins them. It
+ * is drawn on a small canvas that follows the dot. Alone and at rest, the plain
+ * .cursor element shows instead and nothing runs.
+ */
+(function initLiquidDot() {
+  const SOLID = '.btn-fly:not(.btn-fly--outline), .scroll-top.active, .swiper-pagination-bullet-active';
+  // cards take the dot in whole and glow with it, from the side it is on
+  const CARDS = '.interests .features-item, .journey__stop:not(.journey--event), .design-tier__text, .portfolio-content, .log-card';
+  const SIZE = 160;  // px, the canvas, as in main.css
+  const NECK = 22;   // px apart at which two shapes start to reach for each other
+  const TAIL = 32;   // px, the longest it stretches
+  const root = document.documentElement;
+  const dot = document.querySelector('.cursor');
+  if (!dot || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.className = 'cursor-liquid';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.append(canvas);
+
+  const bar = document.querySelector('.scroll-pill');
+  const pill = document.querySelector('.scroll-pill__thumb');
+  let here = false, onControl = false;  // pointer in the window; on a link or button
+  let tail = null, pull = 0;
+  let card = null, given = 0;           // the card being charged; how much of the dot it has taken
+  let dipped = null, bath = null;       // the filter the dot has sunk into, and its bar
+  let frame = null, last = 0, wokenAt = 0;
+
+  const clamp = function (n) { return Math.min(1, Math.max(0, n)); };
+  const ease = function (t) { t = clamp(t); return t * t * (3 - 2 * t); };
+
+  function boxOf(el) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const half = { x: r.width / 2, y: r.height / 2 };
+    const radius = el === pill ? half.x : parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    return { x: r.left + half.x, y: r.top + half.y, half: half, radius: Math.min(radius, half.x, half.y), isPill: el === pill };
+  }
+
+  // distance from a point to a rounded box, negative inside
+  function toBox(b, x, y) {
+    const dx = Math.abs(x - b.x) - b.half.x + b.radius;
+    const dy = Math.abs(y - b.y) - b.half.y + b.radius;
+    const ox = Math.max(dx, 0), oy = Math.max(dy, 0);
+    return Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(dx, dy), 0) - b.radius;
+  }
+
+  function charge(next, e) {
+    if (card && card !== next) card.classList.remove('is-charged');
+    card = next;
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--glow-x', ((e.clientX - r.left) / r.width * 24 - 12).toFixed(1) + 'px');
+    card.style.setProperty('--glow-y', ((e.clientY - r.top) / r.height * 24 - 12).toFixed(1) + 'px');
+    card.classList.add('is-charged');
+  }
+
+  // The filter bar: the wash (::after in main.css) starts as the dot, glides from
+  // filter to filter, and gathers into the dot again on the way out
+  function dip(li, e) {
+    const next = li ? li.parentElement : null;
+    if (li === dipped) return;
+    const to = next || bath;
+    const around = to.getBoundingClientRect();
+    const size = parseFloat(getComputedStyle(dot).width) || 0;
+    const x = Math.min(around.width, Math.max(0, e.clientX - around.left));
+    const y = Math.min(around.height, Math.max(0, e.clientY - around.top));
+    const drop = [y - size / 2, around.width - x - size / 2, around.height - y - size / 2, x - size / 2];
+    const inset = function (sides) { to.style.setProperty('--dip', sides.map(function (n) { return n.toFixed(1) + 'px'; }).join(' ')); };
+    if (!next) {
+      to.classList.remove('is-dipped', 'is-gliding');
+      inset(drop);
+    } else {
+      if (!bath) {
+        to.classList.add('no-dip');
+        inset(drop);
+        getComputedStyle(to, '::after').left; // start from the dot, then spread
+        to.classList.remove('no-dip');
+        given = 1;
+      }
+      const at = li.getBoundingClientRect();
+      const leftward = dipped && at.left < dipped.getBoundingClientRect().left;
+      to.style.setProperty('--dip-left', leftward ? '0.3s' : '0.5s');
+      to.style.setProperty('--dip-right', leftward ? '0.5s' : '0.3s');
+      to.classList.toggle('is-gliding', !!bath);
+      to.classList.add('is-dipped');
+      inset([0, around.right - at.right, 0, at.left - around.left]);
+    }
+    dipped = li;
+    bath = next;
+  }
+
+  function hide() {
+    canvas.style.display = 'none';
+    dot.style.opacity = '';
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const style = getComputedStyle(dot);
+    const at = dot.getBoundingClientRect();
+    let r = at.width / 2, x = at.left + r, y = at.top + r;
+    if (!here || !r || style.visibility === 'hidden') {
+      hide();
+      tail = null;
+      pull = 0;
+      frame = now - wokenAt < 700 ? requestAnimationFrame(tick) : null;
+      return;
+    }
+
+    // the scroll bar draws the dot in: it vanishes into the pill, or sits in the track as a bead
+    const hasBar = bar && bar.offsetWidth > 0;
+    pull += ((hasBar && !onControl ? 1 : 0) - pull) * (1 - Math.exp(-dt * 14));
+    if (hasBar) {
+      const center = window.innerWidth - bar.offsetWidth / 2;
+      const amount = ease((30 - (center - x)) / 22) * pull;
+      x += (center - x) * amount;
+      r += (pill.getBoundingClientRect().width / 2 - r) * amount;
+    }
+
+    given += ((card || dipped ? 1 : 0) - given) * (1 - Math.exp(-dt * 16));
+    r *= 1 - given;
+
+    tail = tail || { x: x, y: y };
+    const follow = 1 - Math.exp(-dt * 18);
+    tail.x += (x - tail.x) * follow;
+    tail.y += (y - tail.y) * follow;
+    let length = Math.hypot(tail.x - x, tail.y - y);
+    if (length > TAIL) {
+      tail.x = x + (tail.x - x) * TAIL / length;
+      tail.y = y + (tail.y - y) * TAIL / length;
+      length = TAIL;
+    }
+
+    const near = [];
+    if (!root.classList.contains('glightbox-open') && !document.body.classList.contains('glightbox-open')) {
+      const shapes = Array.from(document.querySelectorAll(SOLID));
+      if (hasBar && !bar.classList.contains('is-held')) shapes.push(pill);
+      shapes.forEach(function (el) {
+        const b = boxOf(el);
+        const away = b && toBox(b, x, y);
+        if (!b || away > NECK + r + length) return;
+        // the neck lets go once the dot is well inside
+        b.neck = NECK * clamp((away + 5) / 14);
+        near.push(b);
+      });
+    }
+
+    if (r < 0.4) {
+      hide();
+      dot.style.opacity = 0;
+    } else if (length < 0.4 && !near.length && given < 0.02) hide();
+    else draw(x, y, r, length, near, style.backgroundColor);
+    frame = now - wokenAt < 700 || length > 0.4 ? requestAnimationFrame(tick) : null;
+  }
+
+  function draw(x, y, r, length, near, color) {
+    const dpr = window.devicePixelRatio || 1;
+    const size = Math.round(SIZE * dpr);
+    if (canvas.width !== size) canvas.width = canvas.height = size;
+    const left = Math.round((x - SIZE / 2) * dpr) / dpr, top = Math.round((y - SIZE / 2) * dpr) / dpr;
+    canvas.style.display = 'block';
+    canvas.style.transform = 'translate(' + left + 'px, ' + top + 'px)';
+    dot.style.opacity = 0;
+
+    // a drop: round at the dot, thinning toward the tail, about the same amount of water
+    const stretch = length / TAIL;
+    const front = r * (1 - 0.15 * stretch), back = r * (1 - 0.7 * stretch);
+    const ux = length ? (tail.x - x) / length : 0, uy = length ? (tail.y - y) / length : 0;
+    const slope = length > front - back ? (front - back) / length : 1;
+    const flat = Math.sqrt(1 - slope * slope);
+    function toDrop(px, py) {
+      const along = px * ux + py * uy, across = Math.abs(px * uy - py * ux);
+      const side = along * flat - across * slope;
+      if (slope === 1 || side < 0) return Math.sqrt(px * px + py * py) - front;
+      if (side > flat * length) return Math.sqrt((along - length) * (along - length) + across * across) - back;
+      return across * flat + along * slope - front;
+    }
+
+    const image = ctx.createImageData(size, size);
+    for (let j = 0, i = 3; j < size; j++) {
+      const py = top + (j + 0.5) / dpr;
+      for (let c = 0; c < size; c++, i += 4) {
+        const px = left + (c + 0.5) / dpr;
+        const drop = toDrop(px - x, py - y);
+        if (drop > NECK) continue;
+        let both = drop, ink = 1;
+        for (let n = 0; n < near.length; n++) {
+          const b = near[n], to = toBox(b, px, py), k = b.neck;
+          const mix = k > 0 ? Math.max(0, k - Math.abs(to - drop)) / k : 0;
+          both = Math.min(both, Math.min(to, drop) - mix * mix * k / 4);
+          // Leave the shape itself alone, so its label stays readable. The pill can
+          // be greyer than the dot, so there the blue fades out into it instead.
+          let own = clamp(to + 2); // overlaps by a pixel, so no seam shows
+          if (b.isPill) own = Math.max(own, clamp(1 - Math.max(0, drop) / (k + 1)));
+          ink = Math.min(ink, own);
+        }
+        const inside = clamp(0.5 - both * dpr);
+        if (inside) image.data[i] = 255 * inside * ink;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function wake() {
+    wokenAt = performance.now();
+    if (frame) return;
+    last = wokenAt;
+    frame = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    here = true;
+    onControl = !!(e.target.closest && e.target.closest('a, button'));
+    charge(e.target.closest ? e.target.closest(CARDS) : null, e);
+    dip(e.target.closest ? e.target.closest('.portfolio-filters li') : null, e);
+    wake();
+  }, { passive: true });
+  // a still dot can have shapes move or change color under it
+  ['scroll', 'click', 'pointerup'].forEach(function (type) {
+    window.addEventListener(type, function () { if (here) wake(); }, { passive: true });
+  });
+  root.addEventListener('pointerleave', function (e) {
+    here = false;
+    charge(null);
+    dip(null, e);
+    wake();
+  });
 })();
 
 /**

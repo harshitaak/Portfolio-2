@@ -4140,103 +4140,123 @@ section,
 }
 
 
-.portfolio .portfolio-filters .portfolio-filter-icon,
-.portfolio .portfolio-filters li > svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  vertical-align: middle;
-  color: color-mix(in srgb, var(--ink), var(--paper) 50%);
-  stroke: currentColor;
-}
-
-.portfolio .portfolio-filters li.filter-active .portfolio-filter-icon,
-.portfolio .portfolio-filters li.filter-active > svg {
-  color: var(--paper);
-}
-
-.portfolio .portfolio-filters {  
+/* One bar, with a pill that slides to the chosen filter. --pill-left/right are its
+   edges, set by placePill in main.js. */
+.portfolio .portfolio-filters {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 40px;
-  padding-left: 0px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 40px;
+  padding: 0;
+  border-radius: 45px;
+  background: var(--paper);
+  box-shadow: var(--elevation-1), var(--card-edge);
 }
 
-.portfolio .portfolio-filters li {  
-  font-size: 14px;
-  font-weight: 600;
-  padding: 12px 24px;
-  cursor: pointer;
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 30px;
+/* It moves like a drop: the edge in front goes at once, the one behind holds on, then catches up */
+.portfolio .portfolio-filters::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: var(--pill-left, 0);
+  right: var(--pill-right, 100%);
+  border-radius: 45px;
+  background: color-mix(in srgb, var(--color), transparent 90%);
+  box-shadow: inset 0 0 0 1.5px var(--color);
+  transition: left 0.35s var(--ease-smooth), right 0.3s var(--ease-snap);
+}
+
+.portfolio .portfolio-filters.is-leftward::before {
+  transition: left 0.3s var(--ease-snap), right 0.35s var(--ease-smooth);
+}
+
+/* The dot, sunk into the bar: a wash behind the filter it is on. --dip is its
+   inset, set by initLiquidDot in main.js. */
+.portfolio .portfolio-filters::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--dip, 0 100% 0 0);
+  border-radius: 45px;
+  background: var(--color);
+  opacity: 0;
+  /* spreading and gathering; between filters, is-gliding */
+  transition: inset 0.35s var(--ease-smooth), opacity 0.35s var(--ease-smooth);
+}
+
+/* ease-out on both edges, so a sweep across the bar never stalls at a filter */
+.portfolio .portfolio-filters.is-gliding::after {
+  transition: left var(--dip-left) var(--ease-snap), right var(--dip-right) var(--ease-snap),
+    top 0.35s var(--ease-smooth), bottom 0.35s var(--ease-smooth), opacity 0.35s var(--ease-smooth);
+}
+
+.portfolio .portfolio-filters.is-dipped::after {
+  opacity: 0.1;
+}
+
+.portfolio .portfolio-filters.no-dip::after {
+  opacity: 1;
+  transition: none;
+}
+
+/* first placement, resize and font swap: no slide */
+.portfolio .portfolio-filters.no-anim::before {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio .portfolio-filters::before,
+  .portfolio .portfolio-filters.is-leftward::before {
+    transition: none;
+  }
+}
+
+.portfolio .portfolio-filters li {
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.3s ease;
-  box-shadow: var(--elevation-1);
+  padding: 12px 20px;
+  color: color-mix(in srgb, var(--ink), transparent 25%);
+  font-family: "Satoshi-Medium", var(--default-font);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.3s ease;
 }
 
-.portfolio .portfolio-filters li:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--elevation-2);
-  background: color-mix(in srgb, var(--color), transparent 92%);
-}
-
-.portfolio .portfolio-filters li:active {
-  transform: translateY(0);
-  box-shadow: var(--elevation-1);
-  transition-duration: 0.12s;
-}
-
-.portfolio .portfolio-filters li.filter-active:hover {
-  transform: translateY(0);
-  box-shadow: var(--elevation-1);
-  cursor: default;
-}
-
-.portfolio .portfolio-filters li.filter-active:active {
-  transform: translateY(-2px);
+.portfolio .portfolio-filters li:hover,
+.portfolio .portfolio-filters li.filter-active {
+  color: var(--ink);
 }
 
 .portfolio .portfolio-filters li.filter-active {
-  background: var(--color);
-  color: var(--paper);
+  cursor: default;
 }
 
-.portfolio .portfolio-filters li:first-child {
-  margin-left: 0;
+.portfolio .portfolio-filters li > svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: color-mix(in srgb, var(--ink), var(--paper) 50%);
+  transition: color 0.3s ease;
 }
 
-.portfolio .portfolio-filters li:last-child {
-  margin-right: 0;
+.portfolio .portfolio-filters li.filter-active > svg {
+  color: var(--color);
 }
 
-/* Below 768px the container can't hold all five pills, and flex-wrap fills
-   greedily, so it gave 4 + 1 with "Art" orphaned. Capping the list's width
-   so a line holds three pills at most (three widest ≈ 355px, four ≈ 470px)
-   turns that into 3 + 2 without touching the pills themselves. */
-@media (max-width: 767px) {
-  .portfolio .portfolio-filters {
-    max-width: 400px;
-    margin-inline: auto;
-  }
-}
-
-/* Under ~430px a line can only hold two full-size pills, which would give
-   2 + 2 + 1. Tightening the pills (three widest ≈ 290px) keeps 3 + 2 down
-   to a ~340px viewport, narrower than any current phone. */
-@media (max-width: 429px) {
-  .portfolio .portfolio-filters {
-    gap: 10px;
-  }
-
+/* Phones: the words alone, so all five stay on one line */
+@media (max-width: 519px) {
   .portfolio .portfolio-filters li {
-    font-size: 13px;
-    padding: 10px 14px;
-    gap: 6px;
+    padding: 12px min(14px, 3.2vw);
+  }
+
+  .portfolio .portfolio-filters li > svg {
+    display: none;
   }
 }
 .portfolio .portfolio-content {
@@ -5183,6 +5203,30 @@ img[src$=".gif"] {
   transition: background-color .375s cubic-bezier(.625, .05, 0, 1), height .375s cubic-bezier(.625, .05, 0, 1), width .375s cubic-bezier(.625, .05, 0, 1), visibility 0s 0.15s; /* back after a scroll bar drag only once it has caught up */
   position: fixed;
   inset: 0% auto auto 0%;
+  pointer-events: none;
+}
+
+/* A card holding the dot's energy, glowing from the side the pointer is on.
+   Set by initLiquidDot in main.js; !important to outrank each card's own hover. */
+.is-charged {
+  box-shadow: var(--elevation-2), var(--card-edge),
+    var(--glow-x, 0) var(--glow-y, 0) 28px color-mix(in oklch, var(--color) 45%, transparent),
+    0 0 0 var(--glow-ring, 0) var(--color) !important;
+}
+
+.log-card--highlight {
+  --glow-ring: 1px; /* keeps its outline */
+}
+
+/* the dot as a drop of liquid, drawn by initLiquidDot in main.js */
+.cursor-liquid {
+  display: none;
+  position: fixed;
+  z-index: var(--z-cursor);
+  inset: 0 auto auto 0;
+  width: 160px;
+  height: 160px;
+  max-width: none;
   pointer-events: none;
 }
 
