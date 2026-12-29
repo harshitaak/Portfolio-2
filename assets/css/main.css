@@ -70,6 +70,7 @@
     Infographic ...................... .image-infographic-holder
     Long-form Essay (scrollytelling) . scoped to body.philosophy-page
       Slides easter egg .............. 7-click nav unlock; .deck-egg + .egg-toast
+    Blog ............................. .post + .post-list, pages built from _blog/
 
 ================================================================*/
 
@@ -6188,3 +6189,246 @@ body.philosophy-page.deck-unlocked .egg-toast {
   }
 }
 
+/*--------------------------------------------------------------
+# Blog — the pages Eleventy builds from the notes in _blog/writing
+--------------------------------------------------------------*/
+body.blog-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body.blog-page main.main {
+  flex: 1 0 auto;
+}
+
+.post {
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding: clamp(3rem, 8vw, 6rem) 1.5rem 6rem;
+  font: var(--text-body-font);
+  line-height: 1.7;
+}
+
+.post p {
+  font: inherit;
+}
+
+.post__title {
+  font: var(--text-headline-font);
+  margin: 0;
+}
+
+.post .post__meta {
+  font: var(--text-caption-font);
+  color: color-mix(in oklch, var(--ink) 60%, transparent);
+  margin-top: 0.75rem;
+}
+
+.post__body {
+  margin-top: 3rem;
+  overflow-wrap: break-word;
+}
+
+.post__more {
+  margin-top: 5rem;
+}
+
+.post__body > * {
+  margin-block: 0;
+}
+
+.post__body > * + * {
+  margin-top: 1.5em;
+}
+
+.post__body > :is(h2, h3, h4) {
+  scroll-margin-top: 2rem;
+}
+
+.post__body > * + :is(h1, h2) {
+  margin-top: 2em;
+}
+
+.post__body > * + :is(h3, h4, h5, h6) {
+  margin-top: 1.75em;
+}
+
+.post__body > :is(h1, h2) {
+  font-size: var(--section-title);
+  line-height: 1.3;
+}
+
+.post__body > h3 {
+  font-size: var(--title);
+}
+
+.post__body > h4 {
+  font-size: var(--subtitle);
+}
+
+.post__body strong {
+  font-family: "Satoshi-Bold", var(--heading-font);
+}
+
+.post__body em {
+  font-family: "Satoshi-LightItalic", "Satoshi-Italic", sans-serif;
+}
+
+.post__body ul {
+  list-style: disc;
+}
+
+.post__body ol {
+  list-style: decimal;
+}
+
+.post__body li + li,
+.post__body li > :is(ul, ol) {
+  margin-top: 0.5em;
+}
+
+.post__body p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.post__body blockquote {
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--color);
+}
+
+.post__body mark {
+  background: color-mix(in oklch, var(--color) 30%, transparent);
+  color: inherit;
+  padding: 0.1em 0.2em;
+  border-radius: 4px;
+}
+
+.post__body code {
+  font-size: 0.85em;
+  color: inherit;
+  background: color-mix(in oklch, var(--ink) 8%, transparent);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+
+.post__body pre {
+  padding: 1.25rem 1.5rem;
+  border-radius: 16px;
+  box-shadow: var(--elevation-1), var(--card-edge);
+  overflow-x: auto;
+}
+
+.post__body pre code {
+  background: none;
+  padding: 0;
+}
+
+.post__body hr {
+  border: 0;
+  height: 2px;
+  width: 120px;
+  background: var(--color);
+  opacity: 1;
+  margin: 4rem auto;
+}
+
+.post__body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.post__body :is(th, td) {
+  padding: 0.6rem 1.5rem 0.6rem 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+  text-align: left;
+}
+
+.post__body figure {
+  margin: 3rem auto;
+}
+
+.post__body figure > :is(img, svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.post__body figure > svg {
+  width: 100%;
+}
+
+.post__body img {
+  border-radius: 16px;
+}
+
+.post__body figcaption {
+  font: var(--text-caption-font);
+  color: color-mix(in oklch, var(--ink) 60%, transparent);
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.callout {
+  padding: 1.25rem 1.5rem;
+  border-radius: 16px;
+  box-shadow: var(--elevation-1), var(--card-edge);
+}
+
+.callout > * + * {
+  margin-top: 0.75em;
+}
+
+.callout > .callout__title {
+  font: var(--text-subtitle-font);
+  color: var(--color);
+}
+
+.callout:is(.callout--warning, .callout--caution, .callout--danger, .callout--bug) > .callout__title {
+  color: var(--color-2);
+}
+
+.callout:is(.callout--tip, .callout--success) > .callout__title {
+  color: var(--color-3);
+}
+
+.post__body .footnotes {
+  background: none;
+  padding: 0;
+  font: var(--text-caption-font);
+}
+
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.post-list li + li {
+  border-top: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+}
+
+.post-list__item {
+  display: block;
+  padding-block: 2rem;
+  color: var(--ink);
+}
+
+.post-list__title {
+  font-size: var(--section-title);
+  margin: 0 0 0.25rem;
+  transition: color 0.3s var(--ease-smooth);
+}
+
+.post-list__item:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.post-list__item:is(:hover, :focus-visible) .post-list__title {
+  color: var(--color);
+}

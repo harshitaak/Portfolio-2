@@ -39,8 +39,8 @@
       if (!link) return;
 
       var href = darkQuery.matches
-        ? 'assets/img/favicon-dark.svg'
-        : 'assets/img/favicon.svg';
+        ? '/assets/img/favicon-dark.svg'
+        : '/assets/img/favicon.svg';
       if (link.getAttribute('href') === href) return;
 
       // Chrome only re-reads the icon when the <link> element itself is replaced,

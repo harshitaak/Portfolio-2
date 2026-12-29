@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "eleventy",
+    "write": "eleventy --serve --port=8080"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.2.0",
+    "@11ty/eleventy-img": "^7.1.1",
+    "markdown-it-footnote": "^4.2.0",
+    "markdown-it-mark": "^4.0.0"
+  }
+}

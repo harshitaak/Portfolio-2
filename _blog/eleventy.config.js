@@ -1,0 +1,56 @@
+// The blog: Markdown notes in writing/ (an Obsidian vault) become pages in /blog/.
+// The rest of the site is hand-written HTML and is never read or changed from here.
+//
+//   npm run write   preview the whole site on http://localhost:8080, unpublished notes too
+//   npm run build   build only the notes with "publish" ticked, as the deploy does
+
+import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
+import footnote from "markdown-it-footnote";
+import mark from "markdown-it-mark";
+import obsidian from "./obsidian.js";
+
+export default function (config) {
+  const writing = process.argv.includes("--serve");
+  const slugify = config.getFilter("slugify");
+
+  config.ignores.add("writing/Templates/**");
+  config.addWatchTarget("./writing/images/");
+
+  config.addPreprocessor("publish", "md", (data) => {
+    if (writing) return;
+    if (data.publish !== true) return false;
+    if (!data.date) throw new Error(`"${data.page.inputPath}" is ticked to publish but has no date.`);
+  });
+
+  config.addCollection("posts", (api) =>
+    api.getFilteredByGlob("writing/**/*.md").sort((a, b) => b.date - a.date));
+
+  config.addFilter("day", (date) =>
+    new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date));
+  config.addFilter("isoDay", (date) => date.toISOString().slice(0, 10));
+
+  config.amendLibrary("md", (md) => {
+    md.set({ html: true, breaks: true, linkify: true });
+    md.use(footnote).use(mark).use(obsidian, { vault: "writing", writing, slugify });
+  });
+
+  // Every picture becomes a WebP no wider than a large screen needs, with its size
+  // written in the page so nothing jumps. Animated GIFs stay animated.
+  config.addPlugin(eleventyImageTransformPlugin, {
+    formats: ["webp"],
+    widths: [1600], // smaller ones keep their own size
+    outputDir: "../blog/images/",
+    urlPath: "/blog/images/",
+    transformOnRequest: false,
+    sharpOptions: { animated: true },
+    htmlOptions: {
+      imgAttributes: { loading: "lazy", decoding: "async" }
+    }
+  });
+
+  return {
+    dir: { input: ".", includes: "layouts", output: ".." },
+    templateFormats: ["md", "njk"],
+    markdownTemplateEngine: false // {{ }} in a note is just text
+  };
+}

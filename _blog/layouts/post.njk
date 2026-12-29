@@ -1,0 +1,14 @@
+---
+layout: base.njk
+backButton: true
+---
+    <article class="post">
+      <header class="post__header">
+        <h1 class="post__title">{{ title }}</h1>
+        <p class="post__meta"><time datetime="{{ page.date | isoDay }}">{{ page.date | day }}</time>{% if publish != true %} · Not published{% endif %}</p>
+      </header>
+      <div class="post__body">
+{{ content | safe }}
+      </div>
+      <p class="post__more"><a href="/blog/">All posts</a></p>
+    </article>

@@ -70,9 +70,9 @@
   const FILTER_PAN = 0.9;
 
   // A page's note is its place here: home on A, then up the scale in nav order.
-  const PAGES = ['index', 'about', 'philosophy', 'projects'];
+  const PAGES = ['index', 'about', 'philosophy', 'projects', 'blog'];
   function pageNote(link) {
-    const file = link.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+    const file = link.pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, '') || 'index';
     return Math.max(0, PAGES.indexOf(file));
   }
 

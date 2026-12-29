@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Hand-written static portfolio site (HTML + CSS + vanilla JS) for Harshit Taak, deployed to GitHub Pages at www.harshitaak.com. There is no build step, no bundler, no tests, and no templating: every page is a complete standalone HTML file, and what is committed is what ships (`.github/workflows/static.yml` uploads the repo root on every push to `main`).
+Hand-written static portfolio site (HTML + CSS + vanilla JS) for Harshit Taak, deployed to GitHub Pages at www.harshitaak.com. Apart from the blog (see below) there is no build step, no bundler, no tests, and no templating: every page is a complete standalone HTML file, and what is committed is what ships (`.github/workflows/static.yml` uploads the repo root on every push to `main`).
 
 ## Commands
 
@@ -44,6 +44,8 @@ npm run tailwind:watch
 **Portfolio grid.** Cards in `projects.html` are filtered by Isotope via `filter-app` / `filter-product` / `filter-branding` / `filter-books` classes (Digital / Furniture / Visual / Art). Adding a project = a card here + a new case-study page + images under `assets/img/<Project>/`.
 
 **Diagram Build (animated inline SVGs).** The philosophy diagrams are inline `<svg class="diagram-build">` that build once when scrolled into view (`initDiagramTrigger` in `main.js` adds `.is-armed`, then `.is-built`). Parts carry a role class (`db-rise`, `db-pop`, `db-gather`, `db-axis-x/y`, `db-spin`, or `pathLength="1"` on strokes to draw them on) plus `style="--step:N"` for order; the full guide is the "Diagram Build" header comment in `main.css`. This play-once trigger is the preferred default for new diagrams; `.diagram-build--scrub` (scroll-scrubbed) is an opt-in exception. Source SVGs come from Figma: export with "Include 'id' attribute" ticked or groups are flattened, and map colors to the theme tokens (`#EEFF00`→`--color`, `#FFBB00`→`--color-2`, `#00E6FF`→`--color-3`, `#DCDBCE`→`--ink`, black→`--paper`).
+
+**Blog (`_blog/`, the one part with a build step).** Eleventy turns the Markdown notes in `_blog/writing/` (an Obsidian vault) into `/blog/`, which is git-ignored and built again on every deploy; `_blog` itself is removed before the upload. It never reads or writes the hand-written pages. Preview with `npm run write --prefix _blog` (whole site on port 8080, unpublished notes included). `_blog/layouts/base.njk` is one more copy of the shared chrome, with root-absolute paths, so nav and footer changes go there too. `_blog/obsidian.js` handles Obsidian syntax (`[[links]]`, `![[picture.png|caption|400]]`, callouts, comments); embedded SVGs are inlined, so tokens and Diagram Build classes work. Styles are "# Blog" in `main.css`. Only notes with `publish: true` are built, but the GitHub repo is public: do not commit an unpublished note or its pictures without asking.
 
 **`_design_work/`** is not part of the site. It holds Claude Design canvas artboards (`*.dc.html`, `canvas.json`) and `build.mjs`, which inlines the Satoshi woff2 and derives `LightMode.dc.html` from `Main.dc.html` by hex substitution. Ignore it unless asked about design mockups.
 

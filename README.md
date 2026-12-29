@@ -23,6 +23,10 @@ No bundler or dev server dependency is required. Because the pages load assets b
 
 [`server.ps1`](server.ps1) is a small `HttpListener`-based static file server with a MIME-type map; press `Ctrl+C` to stop it.
 
+### Blog
+
+Posts are Markdown notes in `_blog/writing/`, which opens in Obsidian as a vault. Double-click `start-blog.cmd` to preview them at `http://localhost:8080/blog/`. A note goes on the site once its `publish` box is ticked and it is pushed to `main`.
+
 ## Pages
 
 | Page | What's inside |

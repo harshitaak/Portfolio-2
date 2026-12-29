@@ -31,6 +31,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Turns the published notes in _blog/writing into /blog, then leaves the notes
+      # and the tools out of the site
+      - name: Build the blog
+        run: |
+          npm ci --prefix _blog
+          npm run build --prefix _blog
+          rm -rf _blog
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

@@ -5,3 +5,4 @@ Disallow: /node_modules/
 Disallow: /assets/vendor/
 
 Sitemap: https://www.harshitaak.com/sitemap.xml
+Sitemap: https://www.harshitaak.com/blog/sitemap.xml
