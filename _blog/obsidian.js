@@ -14,8 +14,10 @@ import matter from "gray-matter";
 export const writing = process.argv.includes("--serve");
 
 // A note is live once it is in Published, unless its "publish" box is unticked.
-export function isLive(file, data) {
-  return /(^|\/)Published\//.test(file) && data.publish !== false;
+// Otherwise, why not; the preview shows this beside the date.
+export function notLive(file, data) {
+  if (!/(^|\/)Published\//.test(file)) return "Draft";
+  return data.publish === false ? "Hidden, publish is unticked" : "";
 }
 
 // Obsidian links by file name alone, wherever the file is in the vault. A build can't
@@ -59,7 +61,7 @@ export default function obsidian(md, { vault, slugify }) {
     const file = find(vault, name + ".md");
     if (!file) return null;
     const { data } = matter(fs.readFileSync(path.join(vault, file), "utf8"));
-    if (!writing && !isLive(file, data)) return null;
+    if (!writing && notLive(file, data)) return null;
     return `/blog/${slugify(path.posix.basename(file, ".md"))}/`;
   }
 

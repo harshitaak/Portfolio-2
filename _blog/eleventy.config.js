@@ -9,17 +9,18 @@
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import footnote from "markdown-it-footnote";
 import mark from "markdown-it-mark";
-import obsidian, { isLive, thumbnail, writing } from "./obsidian.js";
+import obsidian, { notLive, thumbnail, writing } from "./obsidian.js";
 
 export default function (config) {
   const slugify = config.getFilter("slugify");
 
   config.ignores.add("writing/Templates/**");
   config.addWatchTarget("./writing/images/");
+  config.watchIgnores.add("writing/.obsidian/**"); // Obsidian saves its layout on every click
 
   config.addPreprocessor("publish", "md", (data) => {
     if (writing) return;
-    if (!isLive(data.page.inputPath, data)) return false;
+    if (notLive(data.page.inputPath, data)) return false;
     if (!data.date) throw new Error(`"${data.page.inputPath}" is in Published but has no date.`);
   });
 

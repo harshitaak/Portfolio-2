@@ -1,4 +1,4 @@
-import { isLive } from "../obsidian.js";
+import { notLive } from "../obsidian.js";
 
 // Every note in the vault is a post. Obsidian doesn't show this file.
 const name = (data) => data.page.inputPath.split("/").pop().replace(/\.md$/, "");
@@ -9,6 +9,6 @@ export default {
   eleventyComputed: {
     // the file name is the title unless the note gives another
     title: (data) => data.title || name(data),
-    live: (data) => isLive(data.page.inputPath, data)
+    notLive: (data) => notLive(data.page.inputPath, data)
   }
 };
