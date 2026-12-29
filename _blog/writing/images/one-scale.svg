@@ -1,0 +1,21 @@
+<svg class="diagram-build" viewBox="0 0 640 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path pathLength="1" style="--step:0" d="M60 210h520" stroke="var(--ink, oklch(65% 0 0))" stroke-width="2.5" stroke-linecap="round"/>
+  <g stroke="var(--ink, oklch(65% 0 0))" stroke-width="2.5" stroke-linecap="round">
+    <path pathLength="1" style="--step:0.00" d="M100 210V182"/>
+    <path pathLength="1" style="--step:0.35" d="M163 210V168"/>
+    <path pathLength="1" style="--step:0.70" d="M226 210V154"/>
+    <path pathLength="1" style="--step:1.05" d="M289 210V140"/>
+    <path pathLength="1" style="--step:1.40" d="M352 210V126"/>
+    <path pathLength="1" style="--step:1.75" d="M415 210V112"/>
+    <path pathLength="1" style="--step:2.10" d="M478 210V98"/>
+    <path pathLength="1" style="--step:2.45" d="M541 210V84"/>
+  </g>
+  <circle class="db-pop" style="--step:0.50" cx="100" cy="164" r="8" fill="var(--color, oklch(65% 0.11 240))"/>
+  <circle class="db-pop" style="--step:0.85" cx="163" cy="150" r="8" fill="var(--color, oklch(65% 0.11 240))"/>
+  <circle class="db-pop" style="--step:1.20" cx="226" cy="136" r="8" fill="var(--color, oklch(65% 0.11 240))"/>
+  <circle class="db-pop" style="--step:1.55" cx="289" cy="122" r="8" fill="var(--color, oklch(65% 0.11 240))"/>
+  <circle class="db-pop" style="--step:1.90" cx="352" cy="108" r="8" fill="var(--color, oklch(65% 0.11 240))"/>
+  <circle class="db-pop" style="--step:2.25" cx="415" cy="94" r="8" fill="var(--color, oklch(65% 0.11 240))"/>
+  <circle class="db-pop" style="--step:2.60" cx="478" cy="80" r="8" fill="var(--color, oklch(65% 0.11 240))"/>
+  <circle class="db-pop" style="--step:2.95" cx="541" cy="66" r="11" fill="var(--color-2, oklch(60% 0.16 24))"/>
+</svg>
