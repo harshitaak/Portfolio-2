@@ -17,7 +17,15 @@ ogType: website
         {% for post in collections.posts %}
         <li>
           <a class="post-list__item" href="{{ post.url }}">
-            {% set picture = post | thumbnail %}{% if picture %}<div class="post-list__thumb">{{ picture | safe }}</div>{% endif %}
+            {% set picture = post | thumbnail %}
+            {% if picture %}<div class="post-list__thumb">{{ picture | safe }}</div>
+            {% else %}<div class="post-list__thumb post-list__thumb--empty">
+              <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 5L8 9V31L4 27V5L8 1L12 5Z" />
+                <path d="M24 31L20 27V22L24 18V31Z" />
+                <path d="M28 5L24 9V18H16H8L12 14H20V5L24 1L28 5Z" />
+              </svg>
+            </div>{% endif %}
             <div class="post-list__text">
             <h2 class="post-list__title">{{ post.data.title }}</h2>
             {% if post.data.description %}<p>{{ post.data.description }}</p>{% endif %}

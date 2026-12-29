@@ -6455,6 +6455,12 @@ body.blog-page main.main {
   padding: 1rem;
 }
 
+/* no picture in the post: the logo stands in */
+.post-list__thumb--empty > svg {
+  padding: 15%;
+  color: color-mix(in oklch, var(--ink) 20%, transparent);
+}
+
 .post-list__item:is(:hover, :focus-visible) .post-list__thumb {
   transform: translateY(-4px);
   box-shadow: var(--elevation-2), var(--card-edge);
