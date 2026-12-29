@@ -6404,18 +6404,31 @@ body.blog-page main.main {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.post-list li + li {
-  border-top: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+  display: grid;
+  gap: 1.5rem;
 }
 
 .post-list__item {
   display: flex;
-  align-items: center;
-  gap: 1rem 2rem;
-  padding-block: 2rem;
+  overflow: hidden;
   color: var(--ink);
+  background: var(--paper);
+  border-radius: 16px;
+  box-shadow: var(--elevation-1), var(--card-edge);
+  transition: transform 0.3s ease, box-shadow 0.4s var(--ease-smooth), background-color 0.4s var(--ease-smooth);
+}
+
+.post-list__item:is(:hover, :focus-visible) {
+  color: var(--ink);
+  transform: translateY(-4px);
+  box-shadow: var(--elevation-2), var(--card-edge);
+}
+
+.post-list__text {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  padding: 1.5rem;
 }
 
 .post-list__title {
@@ -6424,22 +6437,21 @@ body.blog-page main.main {
   transition: color 0.3s var(--ease-smooth);
 }
 
-.post-list__text {
-  flex: 1;
-  min-width: 0;
+.post-list__item:is(:hover, :focus-visible) .post-list__title {
+  color: var(--color);
 }
 
+/* fills its end of the card, whatever the height of the text */
 .post-list__thumb {
-  flex: 0 0 200px;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: var(--elevation-1), var(--card-edge);
-  transition: transform 0.3s ease, box-shadow 0.4s var(--ease-smooth);
+  position: relative;
+  flex: 0 0 240px;
+  min-height: 150px;
+  background: color-mix(in oklch, var(--ink) 5%, transparent);
 }
 
 .post-list__thumb > * {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -6449,35 +6461,26 @@ body.blog-page main.main {
 }
 
 .post-list__thumb > svg {
-  padding: 1rem;
+  padding: 1.5rem;
 }
 
 /* no picture in the post: the logo stands in */
 .post-list__thumb--empty > svg {
-  padding: 15%;
+  padding: 2.75rem;
   color: color-mix(in oklch, var(--ink) 20%, transparent);
-}
-
-.post-list__item:is(:hover, :focus-visible) .post-list__thumb {
-  transform: translateY(-4px);
-  box-shadow: var(--elevation-2), var(--card-edge);
 }
 
 @media (max-width: 575px) {
   .post-list__item {
     flex-direction: column;
-    align-items: stretch;
+  }
+
+  .post-list__text {
+    align-self: stretch;
   }
 
   .post-list__thumb {
     flex: none;
+    aspect-ratio: 16 / 10;
   }
-}
-
-.post-list__item:is(:hover, :focus-visible) {
-  color: var(--ink);
-}
-
-.post-list__item:is(:hover, :focus-visible) .post-list__title {
-  color: var(--color);
 }
