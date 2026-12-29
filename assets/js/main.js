@@ -32,6 +32,7 @@
     initHobbies .................... About: each hobby icon acts out its hobby
     initPlayScale .................. About: the play button moves with the scale it plays
     initDiagramTrigger ............. plays each .diagram-build once on view
+    initDiagramImages .............. loads the pictures inside a diagram as it comes near
     initBasicCustomCursor .......... GSAP quickTo cursor follower
     lenis .......................... smooth scroll, skipped for reduced motion
     initScrollPill ................. scroll bar that grows and glows as the pointer nears
@@ -872,19 +873,17 @@ function reportThemeModeToGA(theme) {
       setActiveFilter(hashButton);
     }
 
-    let initIsotope;
-    imagesLoaded(isotopeItem.querySelector('.isotope-container'), function() {
-      initIsotope = new Isotope(isotopeItem.querySelector('.isotope-container'), {
-        itemSelector: '.isotope-item',
-        layoutMode: layout,
-        filter: filter,
-        sortBy: sort
-      });
+    // The covers load lazily and carry their width and height, so there is no need to wait for them
+    let initIsotope = new Isotope(isotopeItem.querySelector('.isotope-container'), {
+      itemSelector: '.isotope-item',
+      layoutMode: layout,
+      filter: filter,
+      sortBy: sort
     });
 
     isotopeItem.querySelectorAll('.isotope-filters li').forEach(function(filters) {
       function choose() {
-        if (!initIsotope || filters.classList.contains('filter-active')) {
+        if (filters.classList.contains('filter-active')) {
           return;
         }
         setActiveFilter(filters);
@@ -907,7 +906,7 @@ function reportThemeModeToGA(theme) {
     // Hash links followed from this same page don't reload it, so re-filter on hashchange too
     window.addEventListener('hashchange', function() {
       let button = filterButtonFromHash();
-      if (!button || !initIsotope) {
+      if (!button) {
         return;
       }
       setActiveFilter(button);
@@ -1710,6 +1709,28 @@ function initDiagramTrigger() {
   });
 }
 document.addEventListener('DOMContentLoaded', initDiagramTrigger);
+
+/**
+ * Pictures inside an inline SVG (<image data-href>) have no loading="lazy" of their
+ * own, so fetch them when their diagram is within two screens of the view.
+ */
+function initDiagramImages() {
+  const load = (svg) => svg.querySelectorAll('image[data-href]').forEach((image) => {
+    image.setAttribute('href', image.dataset.href);
+    image.removeAttribute('data-href');
+  });
+  const svgs = [...document.querySelectorAll('svg')].filter((svg) => svg.querySelector('image[data-href]'));
+  if (!('IntersectionObserver' in window)) return svgs.forEach(load);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      load(entry.target);
+      io.unobserve(entry.target);
+    });
+  }, { rootMargin: '200% 0px' });
+  svgs.forEach((svg) => io.observe(svg));
+}
+document.addEventListener('DOMContentLoaded', initDiagramImages);
 
 /* For basic custom cursor */
 function initBasicCustomCursor() {  
