@@ -14,6 +14,7 @@ import obsidian, { notLive, thumbnail, writing } from "./obsidian.js";
 export default function (config) {
   const slugify = config.getFilter("slugify");
 
+  config.addGlobalData("writing", writing);
   config.ignores.add("writing/Templates/**");
   config.addWatchTarget("./writing/images/");
   config.watchIgnores.add("writing/.obsidian/**"); // Obsidian saves its layout on every click

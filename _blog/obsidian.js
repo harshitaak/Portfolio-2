@@ -57,12 +57,13 @@ export default function obsidian(md, { vault, slugify }) {
     console.warn("[blog] " + text);
   }
 
-  function postUrl(name) {
+  function findPost(name) {
     const file = find(vault, name + ".md");
     if (!file) return null;
     const { data } = matter(fs.readFileSync(path.join(vault, file), "utf8"));
-    if (!writing && notLive(file, data)) return null;
-    return `/blog/${slugify(path.posix.basename(file, ".md"))}/`;
+    const hidden = Boolean(notLive(file, data));
+    if (hidden && !writing) return null;
+    return { url: `/blog/${slugify(path.posix.basename(file, ".md"))}/`, hidden };
   }
 
   /* ---- [[links]] and ![[embeds]] ---- */
@@ -79,12 +80,16 @@ export default function obsidian(md, { vault, slugify }) {
         token.content = rest.join("|");
       } else {
         const [note, heading] = target.split("#");
-        const page = note ? postUrl(note) : "";
+        const post = note ? findPost(note) : { url: "" };
         const label = rest[0] || (note && heading ? `${note} > ${heading}` : note || heading);
         // a note that isn't live reads as plain words
-        if (page !== null) state.push("link_open", "a", 1).attrs = [["href", page + (heading ? "#" + slugify(heading) : "")]];
+        if (post) {
+          const link = state.push("link_open", "a", 1);
+          link.attrs = [["href", post.url + (heading ? "#" + slugify(heading) : "")]];
+          if (post.hidden) link.attrs.push(["data-not-live", ""]); // see layouts/preview.njk
+        }
         state.push("text", "", 0).content = label;
-        if (page !== null) state.push("link_close", "a", -1);
+        if (post) state.push("link_close", "a", -1);
       }
     }
     state.pos += match[0].length;

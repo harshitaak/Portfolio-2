@@ -12,7 +12,7 @@ ogType: website
           <div class="headline-draw__line" data-line-style="4" aria-hidden="true"></div>
         </div>
       </div>
-      {% if collections.posts.length %}
+      {% if collections.posts.length or writing %}
       <ul class="post-list">
         {% for post in collections.posts %}
         <li>
@@ -35,7 +35,8 @@ ogType: website
         </li>
         {% endfor %}
       </ul>
-      {% else %}
-      <p>The first post is on its way.</p>
+      {% endif %}
+      {% if not collections.posts.length or writing %}
+      <p class="post-list__empty">The first post is on its way.</p>
       {% endif %}
     </div>

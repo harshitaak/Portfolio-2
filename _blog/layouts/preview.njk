@@ -1,0 +1,61 @@
+{# Only in the preview (npm run write). Pages look as they will on the site, and a quiet
+   button on the blog list brings back the drafts and hidden notes. #}
+<style>
+  .preview-drafts {
+    position: absolute; /* under the header, clear of everything on the page */
+    left: 16px;
+    top: 84px;
+    z-index: var(--z-float);
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--paper);
+    color: var(--ink);
+    font: var(--text-caption-font);
+    box-shadow: var(--elevation-1), var(--card-edge);
+    opacity: 0.5;
+  }
+
+  .preview-drafts:is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+
+  /* on the site, a link to a note that isn't live is only words */
+  html:not(.with-drafts) a[data-not-live] {
+    color: inherit;
+    text-decoration: none;
+    pointer-events: none;
+  }
+</style>
+<script>
+  (function () {
+    const KEY = 'blog-preview-drafts';
+    const list = document.querySelector('.post-list');
+    // remembered, so it stays put when saving a note refreshes the page
+    let drafts = localStorage.getItem(KEY) === 'on';
+    document.documentElement.classList.toggle('with-drafts', drafts);
+    if (!list) return;
+
+    const posts = Array.from(list.children);
+    const waiting = posts.filter((post) => post.querySelector('.post__meta mark')).length;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'preview-drafts';
+
+    function show() {
+      const shown = drafts ? posts : posts.filter((post) => !post.querySelector('.post__meta mark'));
+      list.replaceChildren(...shown);
+      document.querySelector('.post-list__empty').hidden = shown.length > 0;
+      button.textContent = drafts ? 'Hide drafts' : 'Show drafts (' + waiting + ')';
+    }
+
+    show();
+    button.addEventListener('click', function () {
+      drafts = !drafts;
+      localStorage.setItem(KEY, drafts ? 'on' : 'off');
+      document.documentElement.classList.toggle('with-drafts', drafts);
+      show();
+    });
+    if (waiting) document.body.appendChild(button);
+  })();
+</script>
