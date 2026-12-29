@@ -12,7 +12,8 @@ This note is a post. The file name is its title, and everything below is plain M
 
 1. Make a new note, then insert the **Post** template.
 2. Write. Pictures can be pasted straight in.
-3. Tick `publish` when it's ready to be seen.
+3. The blog list shows the first picture in the note. To use another, name it in `thumbnail`.
+4. Tick `publish` when it's ready to be seen.
 
 > [!tip] Nothing goes out by accident
 > A note stays off the site until `publish` is ticked, even after it's saved to GitHub.

@@ -17,9 +17,12 @@ ogType: website
         {% for post in collections.posts %}
         <li>
           <a class="post-list__item" href="{{ post.url }}">
+            {% set picture = post | thumbnail %}{% if picture %}<div class="post-list__thumb">{{ picture | safe }}</div>{% endif %}
+            <div class="post-list__text">
             <h2 class="post-list__title">{{ post.data.title }}</h2>
             {% if post.data.description %}<p>{{ post.data.description }}</p>{% endif %}
             <p class="post__meta"><time datetime="{{ post.date | isoDay }}">{{ post.date | day }}</time>{% if post.data.publish != true %} · Not published{% endif %}</p>
+            </div>
           </a>
         </li>
         {% endfor %}

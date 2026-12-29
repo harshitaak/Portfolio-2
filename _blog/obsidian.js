@@ -10,6 +10,32 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 
+// Obsidian links by file name alone, wherever the file is in the vault.
+function find(vault, name) {
+  const wanted = path.posix.basename(name).toLowerCase();
+  return fs.readdirSync(vault, { recursive: true })
+    .map((file) => file.replaceAll("\\", "/"))
+    .find((file) => !/^(Templates|\.)/.test(file) && path.posix.basename(file).toLowerCase() === wanted);
+}
+
+// The picture for the blog list: the note's "thumbnail", or else the first picture in it.
+export function thumbnail(vault, post) {
+  const text = post.data.thumbnail || post.rawInput.replace(/^```[\s\S]*?^```|`[^`\n]*`|%%[\s\S]*?%%/gm, "");
+  const match = /!?\[\[([^\]|]+\.\w+)[^\]]*\]\]|!\[[^\]]*\]\((?!https?:)([^)]+)\)/.exec(text);
+  const name = match ? match[1] || decodeURI(match[2]) : post.data.thumbnail;
+  const file = name && find(vault, name);
+  if (!file) return "";
+  if (/\.svg$/i.test(file)) return drawing(path.join(vault, file), "");
+  return `<img src="/${vault}/${file.replaceAll("&", "&amp;")}" alt="" eleventy:widths="600">`;
+}
+
+// An SVG as markup for the page, without its XML header.
+function drawing(file, label) {
+  return fs.readFileSync(file, "utf8")
+    .replace(/^[\s\S]*?(?=<svg[\s>])/, "")
+    .replace("<svg", label ? `<svg role="img" aria-label="${label}"` : '<svg aria-hidden="true"');
+}
+
 export default function obsidian(md, { vault, writing, slugify }) {
   const esc = md.utils.escapeHtml;
 
@@ -20,16 +46,8 @@ export default function obsidian(md, { vault, writing, slugify }) {
     console.warn("[blog] " + text);
   }
 
-  // Obsidian links by file name alone, wherever the file is in the vault.
-  function find(name) {
-    const wanted = path.posix.basename(name).toLowerCase();
-    return fs.readdirSync(vault, { recursive: true })
-      .map((file) => file.replaceAll("\\", "/"))
-      .find((file) => !/^(Templates|\.)/.test(file) && path.posix.basename(file).toLowerCase() === wanted);
-  }
-
   function postUrl(name) {
-    const file = find(name + ".md");
+    const file = find(vault, name + ".md");
     if (!file) return null;
     const { data } = matter(fs.readFileSync(path.join(vault, file), "utf8"));
     if (!writing && data.publish !== true) return null;
@@ -78,15 +96,13 @@ export default function obsidian(md, { vault, writing, slugify }) {
     if (/^https?:/.test(src)) {
       picture = `<img src="${esc(src)}" alt="${esc(caption)}" loading="lazy" eleventy:ignore>`;
     } else {
-      const file = find(src);
+      const file = find(vault, src);
       if (!file || !/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(file)) {
         problem(env, file ? `"${src}" can't be embedded, only pictures can` : `there is no picture called "${src}"`);
         return `<mark>${esc(src)}?</mark>`;
       }
       if (/\.svg$/i.test(file)) {
-        picture = fs.readFileSync(path.join(vault, file), "utf8")
-          .replace(/^[\s\S]*?(?=<svg[\s>])/, "")
-          .replace("<svg", caption ? `<svg role="img" aria-label="${esc(caption)}"` : '<svg aria-hidden="true"');
+        picture = drawing(path.join(vault, file), esc(caption));
       } else {
         picture = `<img src="/${vault}/${esc(file)}" alt="${esc(caption)}">`;
       }

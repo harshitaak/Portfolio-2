@@ -7,7 +7,7 @@
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import footnote from "markdown-it-footnote";
 import mark from "markdown-it-mark";
-import obsidian from "./obsidian.js";
+import obsidian, { thumbnail } from "./obsidian.js";
 
 export default function (config) {
   const writing = process.argv.includes("--serve");
@@ -25,6 +25,7 @@ export default function (config) {
   config.addCollection("posts", (api) =>
     api.getFilteredByGlob("writing/**/*.md").sort((a, b) => b.date - a.date));
 
+  config.addFilter("thumbnail", (post) => thumbnail("writing", post));
   config.addFilter("day", (date) =>
     new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date));
   config.addFilter("isoDay", (date) => date.toISOString().slice(0, 10));
