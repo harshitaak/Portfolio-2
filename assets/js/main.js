@@ -1182,8 +1182,9 @@ function quietLines(texts) {
 
 /**
  * Testimonials (home and About): a soft focus moves from card to card, and the others
- * rest as their key phrase among soft bars (their entrance is .autoShow, on the slot round each card). Hover or keyboard focus takes it over. On
- * phones, where the cards stack, the card nearest mid-screen has the focus.
+ * rest as their key phrase among soft bars (their entrance is .autoShow, on the slot round each card). Hover or keyboard focus takes it over,
+ * and so does a tap, until a tap elsewhere or the row leaves the screen.
+ * On phones, where the cards stack, the card nearest mid-screen has the focus.
  * Without GSAP, or under reduced motion, the cards are simply there.
  */
 function initVoices() {
@@ -1230,21 +1231,23 @@ function initVoices() {
 
   cards.forEach((card, i) => {
     card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType !== 'mouse') return; // a tap never "leaves"
-      held = true;
-      focusCard(i);
-      updateTimer();
+      if (e.pointerType === 'mouse') take(i); // a finger may only be scrolling: a tap is the click below
     });
-    card.addEventListener('focusin', () => { held = true; focusCard(i); updateTimer(); });
+    card.addEventListener('click', () => take(i));
+    card.addEventListener('focusin', () => take(i));
   });
+  function take(i) { held = true; focusCard(i); updateTimer(); }
   function release() { held = false; updateTimer(); }
-  row.addEventListener('pointerleave', release);
+  // a finger "leaves" as soon as it lifts, so a tapped card is let go by a touch elsewhere
+  row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') release(); });
+  document.addEventListener('pointerdown', (e) => { if (held && !row.contains(e.target)) release(); });
   row.addEventListener('focusout', release);
   window.addEventListener('scroll', focusMiddle, { passive: true });
   stacked.addEventListener('change', () => { updateTimer(); focusMiddle(); });
 
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
+    if (!inView) held = false;
     if (inView && current < 0 && !stacked.matches) focusCard(0);
     updateTimer();
     focusMiddle();
