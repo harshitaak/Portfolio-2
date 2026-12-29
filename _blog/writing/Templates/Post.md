@@ -2,6 +2,6 @@
 date: "{{date}}"
 description:
 thumbnail:
-publish: false
+publish: true
 ---
 

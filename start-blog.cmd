@@ -1,5 +1,5 @@
 @echo off
-rem Double-click to preview the site with the blog at http://localhost:8080, unpublished notes included.
+rem Double-click to preview the site with the blog at http://localhost:8080, drafts included.
 rem The page refreshes by itself when a note in _blog/writing is saved.
 rem Close this window (or press Ctrl+C) to stop the server.
 cd /d "%~dp0_blog"

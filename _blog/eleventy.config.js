@@ -1,16 +1,17 @@
 // The blog: Markdown notes in writing/ (an Obsidian vault) become pages in /blog/.
 // The rest of the site is hand-written HTML and is never read or changed from here.
 //
-//   npm run write   preview the whole site on http://localhost:8080, unpublished notes too
-//   npm run build   build only the notes with "publish" ticked, as the deploy does
+// Notes in Published go on the site, unless "publish" is unticked. Drafts stay here.
+//
+//   npm run write   preview the whole site on http://localhost:8080, drafts too
+//   npm run build   build only the live notes, as the deploy does
 
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import footnote from "markdown-it-footnote";
 import mark from "markdown-it-mark";
-import obsidian, { thumbnail } from "./obsidian.js";
+import obsidian, { isLive, thumbnail, writing } from "./obsidian.js";
 
 export default function (config) {
-  const writing = process.argv.includes("--serve");
   const slugify = config.getFilter("slugify");
 
   config.ignores.add("writing/Templates/**");
@@ -18,8 +19,8 @@ export default function (config) {
 
   config.addPreprocessor("publish", "md", (data) => {
     if (writing) return;
-    if (data.publish !== true) return false;
-    if (!data.date) throw new Error(`"${data.page.inputPath}" is ticked to publish but has no date.`);
+    if (!isLive(data.page.inputPath, data)) return false;
+    if (!data.date) throw new Error(`"${data.page.inputPath}" is in Published but has no date.`);
   });
 
   config.addCollection("posts", (api) =>
@@ -32,7 +33,7 @@ export default function (config) {
 
   config.amendLibrary("md", (md) => {
     md.set({ html: true, breaks: true, linkify: true });
-    md.use(footnote).use(mark).use(obsidian, { vault: "writing", writing, slugify });
+    md.use(footnote).use(mark).use(obsidian, { vault: "writing", slugify });
   });
 
   // Every picture becomes a WebP no wider than a large screen needs, with its size

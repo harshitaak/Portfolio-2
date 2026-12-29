@@ -8,7 +8,7 @@ ogType: website
     <div class="post">
       <div class="headline-draw headline-draw--align-left">
         <div class="headline-draw__title-group">
-          <h1 class="headline-draw__title">Blog</h1>
+          <h1 class="headline-draw__title">Thinking out loud</h1>
           <div class="headline-draw__line" data-line-style="1" aria-hidden="true"></div>
         </div>
       </div>
@@ -29,7 +29,7 @@ ogType: website
             <div class="post-list__text">
             <h2 class="post-list__title">{{ post.data.title }}</h2>
             {% if post.data.description %}<p>{{ post.data.description }}</p>{% endif %}
-            <p class="post__meta"><time datetime="{{ post.date | isoDay }}">{{ post.date | day }}</time>{% if post.data.publish != true %} · Not published{% endif %}</p>
+            <p class="post__meta"><time datetime="{{ post.date | isoDay }}">{{ post.date | day }}</time>{% if not post.data.live %} · Not published{% endif %}</p>
             </div>
           </a>
         </li>

@@ -10,12 +10,21 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 
-// Obsidian links by file name alone, wherever the file is in the vault.
+// Previewing (npm run write) shows every note; a build, only the live ones.
+export const writing = process.argv.includes("--serve");
+
+// A note is live once it is in Published, unless its "publish" box is unticked.
+export function isLive(file, data) {
+  return /(^|\/)Published\//.test(file) && data.publish !== false;
+}
+
+// Obsidian links by file name alone, wherever the file is in the vault. A build can't
+// see Drafts, which only exists on the computer they are written on.
 function find(vault, name) {
   const wanted = path.posix.basename(name).toLowerCase();
   return fs.readdirSync(vault, { recursive: true })
     .map((file) => file.replaceAll("\\", "/"))
-    .find((file) => !/^(Templates|\.)/.test(file) && path.posix.basename(file).toLowerCase() === wanted);
+    .find((file) => !(writing ? /^(Templates|\.)/ : /^(Templates|Drafts|\.)/).test(file) && path.posix.basename(file).toLowerCase() === wanted);
 }
 
 // The picture for the blog list: the note's "thumbnail", or else the first picture in it.
@@ -36,7 +45,7 @@ function drawing(file, label) {
     .replace("<svg", label ? `<svg role="img" aria-label="${label}"` : '<svg aria-hidden="true"');
 }
 
-export default function obsidian(md, { vault, writing, slugify }) {
+export default function obsidian(md, { vault, slugify }) {
   const esc = md.utils.escapeHtml;
 
   // While writing, a slip is only a warning; it stops a real build.
@@ -50,7 +59,7 @@ export default function obsidian(md, { vault, writing, slugify }) {
     const file = find(vault, name + ".md");
     if (!file) return null;
     const { data } = matter(fs.readFileSync(path.join(vault, file), "utf8"));
-    if (!writing && data.publish !== true) return null;
+    if (!writing && !isLive(file, data)) return null;
     return `/blog/${slugify(path.posix.basename(file, ".md"))}/`;
   }
 
@@ -70,7 +79,7 @@ export default function obsidian(md, { vault, writing, slugify }) {
         const [note, heading] = target.split("#");
         const page = note ? postUrl(note) : "";
         const label = rest[0] || (note && heading ? `${note} > ${heading}` : note || heading);
-        // a note that isn't published reads as plain words
+        // a note that isn't live reads as plain words
         if (page !== null) state.push("link_open", "a", 1).attrs = [["href", page + (heading ? "#" + slugify(heading) : "")]];
         state.push("text", "", 0).content = label;
         if (page !== null) state.push("link_close", "a", -1);
