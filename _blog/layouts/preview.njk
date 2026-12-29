@@ -20,6 +20,15 @@
     opacity: 1;
   }
 
+  /* no room beside the heading: goes under the list */
+  @media (max-width: 1100px) {
+    .preview-drafts {
+      position: static;
+      display: block;
+      margin: 0 auto 2rem;
+    }
+  }
+
   /* on the site, a link to a note that isn't live is only words */
   html:not(.with-drafts) a[data-not-live] {
     color: inherit;
@@ -56,6 +65,6 @@
       document.documentElement.classList.toggle('with-drafts', drafts);
       show();
     });
-    if (waiting) document.body.appendChild(button);
+    if (waiting) document.querySelector('main').appendChild(button);
   })();
 </script>
