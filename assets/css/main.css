@@ -4970,6 +4970,18 @@ html:not(.light-mode) .sun-and-moon>.moon>circle {
   display: none;
 }
 
+/* The wave that crosses the page as sound is turned on, drawn by sound.js. Over
+   the open mobile menu too, where the button is on phones. */
+.sound-wave {
+  position: fixed;
+  z-index: var(--z-nav);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color);
+  pointer-events: none;
+}
+
 /* Home page: a note scribbled under the header's button until the visitor has chosen sound
    or silence, set like the one under Arcesium. sound.js writes it. */
 .header-tools {

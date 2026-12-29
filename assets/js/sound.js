@@ -4,7 +4,8 @@
 
   MARKUP
     <button data-sound-toggle>   turns sound on/off (aria-pressed, or
-                                 aria-checked when it is a role="switch")
+                                 aria-checked when it is a role="switch"). Turning it
+                                 on sends a wave of light over the page (sendWave)
     .btn-fly, .portfolio-link,   the CTAs, project cards and filters sound by themselves,
     .portfolio-filters li        and so do the lightbox and mobile menu as they open and
                                  close. Each filter is a step of the scale above the last,
@@ -348,8 +349,93 @@
     write(PREF_KEY, on ? 'on' : 'off');
     syncToggles();
     dropNote();
-    // Turning it on answers with the sound the CTAs will make.
-    if (on) pressAndRelease({ el: el });
+    // Turning it on answers with the sound the CTAs will make, a ring to each tap.
+    if (on) {
+      RINGS.forEach(function (ring) {
+        setTimeout(function () { play(ring.sound, { el: el }); }, ring.delay);
+      });
+      if (el && el.getBoundingClientRect) sendWave(el);
+    }
+  }
+
+  /* Turning sound on: rings of light leave the button and cross the page, and
+     the words they pass light up for a moment. */
+  const WAVE_MS = 1150;                    // to reach the farthest corner
+  // The two taps of the click, a little further apart than on a button so that
+  // both rings can be seen: when each sets off, its band in px, its strength
+  const RINGS = [
+    { sound: 'press', delay: 0, band: 130, alpha: 0.65 },
+    { sound: 'release', delay: 150, band: 90, alpha: 0.4 }
+  ];
+  // The outermost match takes the light, and what is inside inherits it
+  const WAVE_PARTS = '.logo, .navmenu a, .heroword-mask, .heading-underline, .floating-slot, .btn-fly--outline, ' +
+    '.portfolio-filters li, .features-item, .journey__stop, .design-tier__text, .log-card, .voice, ' +
+    'main :is(h1:not(:has(.heroword-mask)), h2, h3, h4, p, li)';
+  let waveCanvas = null;
+
+  function sendWave(el) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (waveCanvas) waveCanvas.remove();   // on, off and on again: start over
+
+    const w = window.innerWidth, h = window.innerHeight;
+    const icon = el.querySelector('.sound-toggle__on') || el; // on phones the button is a whole row
+    const box = icon.getBoundingClientRect();
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+
+    // One soft-edged picture at screen size, so CSS pixels are plenty
+    const canvas = waveCanvas = document.createElement('canvas');
+    const c = canvas.getContext('2d');
+    canvas.className = 'sound-wave';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = w;
+    canvas.height = h;
+    document.body.append(canvas);
+
+    // The accent as plain numbers, so the gradients can fade it out
+    c.fillStyle = getComputedStyle(canvas).color;
+    c.fillRect(0, 0, 1, 1);
+    const rgb = c.getImageData(0, 0, 1, 1).data.slice(0, 3).join(' ');
+
+    document.querySelectorAll(WAVE_PARTS).forEach(function (part) {
+      if (part.parentElement.closest(WAVE_PARTS)) return;
+      const r = part.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > h || r.right < 0 || r.left > w) return;
+      // a tall part is met where it is on screen
+      const dx = r.left + r.width / 2 - x;
+      const dy = (Math.max(0, r.top) + Math.min(h, r.bottom)) / 2 - y;
+      part.animate([{}, { color: 'var(--color)', offset: 0.2 }, {}], {
+        duration: 850,
+        delay: Math.hypot(dx, dy) / far * WAVE_MS * 0.9
+      });
+    });
+
+    const started = performance.now(), life = WAVE_MS * 1.15;
+    requestAnimationFrame(function draw() {
+      if (canvas !== waveCanvas) return;
+      const now = performance.now() - started;
+      if (now > life + RINGS[RINGS.length - 1].delay) {
+        canvas.remove();
+        waveCanvas = null;
+        return;
+      }
+      c.clearRect(0, 0, w, h);
+      RINGS.forEach(function (ring) {
+        const t = (now - ring.delay) / life;
+        if (t <= 0 || t >= 1) return;
+        const r = far * 1.15 * t, inner = Math.max(0, r - ring.band * t);
+        const light = c.createRadialGradient(x, y, inner, x, y, r);
+        light.addColorStop(0, 'rgb(' + rgb + ' / 0)');
+        light.addColorStop(0.9, 'rgb(' + rgb + ' / ' + ring.alpha * Math.min(1, (1 - t) / 0.45) + ')');
+        light.addColorStop(1, 'rgb(' + rgb + ' / 0)');
+        c.fillStyle = light;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.arc(x, y, inner, 0, Math.PI * 2, true);
+        c.fill();
+      });
+      requestAnimationFrame(draw);
+    });
   }
 
   function set(key, value) {
