@@ -1412,10 +1412,10 @@ function sendRipple(tl, ripple, size, at) {
 }
 
 /**
- * About, Hobbies: each icon acts out its hobby, once when its card scrolls into
- * view and again under the pointer or a tap. The builders get the Lucide svg and
- * an empty timeline; coordinates are in the icon's own 24 x 24 grid. Anything they
- * add is invisible at rest, so the icon always comes back to how Lucide drew it.
+ * About, Hobbies: each icon acts out its hobby once the pointer has stayed on its
+ * card, or at a tap. The builders get the Lucide svg and an empty timeline;
+ * coordinates are in the icon's own 24 x 24 grid. Anything they add is invisible at
+ * rest, so the icon always comes back to how Lucide drew it.
  * Pivots are set once, up front: changed mid-move, GSAP shifts the part to make up for it.
  */
 function initHobbies() {
@@ -1586,16 +1586,6 @@ function initHobbies() {
     }
   };
 
-  const io = 'IntersectionObserver' in window && new IntersectionObserver(function (entries) {
-    let turn = 0;
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      io.unobserve(entry.target);
-      // after the card has faded in, one after another along the row
-      gsap.delayedCall(0.6 + 0.25 * turn++, entry.target.playHobby);
-    });
-  }, { threshold: 0.8 });
-
   cards.forEach(function (card) {
     const svg = card.querySelector('svg');
     const name = svg && Object.keys(HOBBIES).find(function (key) { return svg.classList.contains(key); });
@@ -1603,9 +1593,13 @@ function initHobbies() {
     const tl = gsap.timeline({ paused: true });
     HOBBIES[name](svg, tl, card);
     // invalidate: the bike and the ripples measure the card afresh
-    card.playHobby = function () { if (!tl.isActive()) tl.invalidate().restart(); };
-    card.addEventListener('pointerenter', card.playHobby);
-    if (io) io.observe(card);
+    function play() { if (!tl.isActive()) tl.invalidate().restart(); }
+    // The pointer has to stay a moment, so crossing the cards or scrolling past
+    // with a finger on one doesn't set it off. A click or tap is meant: no wait.
+    const wait = gsap.delayedCall(0.4, play).pause();
+    card.addEventListener('pointerenter', function () { wait.restart(true); });
+    card.addEventListener('pointerleave', function () { wait.pause(); });
+    card.addEventListener('click', function () { wait.pause(); play(); });
   });
 }
 
@@ -2049,7 +2043,7 @@ const lenis = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 (function initLiquidDot() {
   const SOLID = '.btn-fly:not(.btn-fly--outline), .scroll-top.active, .swiper-pagination-bullet-active';
   // cards take the dot in whole and glow with it, from the side it is on
-  const CARDS = '.interests .features-item, .journey__stop:not(.journey--event), .design-tier__text, .portfolio-content, .log-card';
+  const CARDS = '.journey__stop:not(.journey--event), .design-tier__text, .portfolio-content, .log-card';
   const SIZE = 160;  // px, the canvas, as in main.css
   const NECK = 22;   // px apart at which two shapes start to reach for each other
   const TAIL = 32;   // px, the longest it stretches
