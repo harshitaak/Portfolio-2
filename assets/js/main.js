@@ -34,6 +34,7 @@
     initDiagramTrigger ............. plays each .diagram-build once on view
     initBasicCustomCursor .......... GSAP quickTo cursor follower
     lenis .......................... smooth scroll, skipped for reduced motion
+    initScrollPill ................. scroll bar that grows and glows as the pointer nears
     Slides easter egg .............. seven clicks on Philosophy reveal Slides
     Analytics events ............... contact clicks, portfolio cards/filters, case-study scroll depth
 
@@ -1704,6 +1705,277 @@ document.addEventListener('DOMContentLoaded', () => {
 const lenis = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ? null
   : new Lenis({ autoRaf: true });
+
+/**
+ * Scroll pill: our own page scroll bar, so it can answer before it is touched.
+ *
+ * It swells and lights up as the pointer nears, a little more when pressed,
+ * stretches with speed, and squashes when dragged past either end. Each of
+ * those is a spring, so it can be interrupted at any point without a jump.
+ * Each h1 and h2 gets a mark. The label names the section you are in, or over
+ * the track, the one a click would take you to. Dragging plays a note a section.
+ * main.css shows it only for a mouse or trackpad; touch keeps the native bar.
+ */
+(function initScrollPill() {
+  const REACH = 140; // px from the edge where it starts to notice the pointer
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const bar = document.createElement('div');
+  const thumb = document.createElement('div');
+  const label = document.createElement('div');
+  bar.className = 'scroll-pill';
+  thumb.className = 'scroll-pill__thumb';
+  label.className = 'scroll-pill__label';
+  bar.setAttribute('aria-hidden', 'true');
+  bar.setAttribute('data-cursor', '');
+  bar.append(thumb, label);
+  document.body.append(bar);
+
+  // value, speed, target, and how close to it counts as there
+  const spring = function (stiffness, damping, close) { return { x: 0, v: 0, to: 0, stiffness: stiffness, damping: damping, close: close }; };
+  const near = spring(320, 22, 0.005);
+  const press = spring(520, 20, 0.005);
+  const stretch = spring(260, 24, 0.1); // px
+  const squash = spring(420, 24, 0.1);  // px
+  const springs = [near, press, stretch, squash];
+
+  let pointer = null;   // last mouse position, null once it leaves the window
+  let grab = null;      // where on the thumb it is held, null when it isn't
+  let moving = false;   // the page is scrolling
+  let over = false;     // the pointer is on the bar
+  let pulledDown = false; // last dragged past the bottom rather than the top
+  let sections = [];    // { name, top: scroll position, mark }
+  let noted = 0, noteTimer = null;
+  let idle, frame, last;
+  let lastTop = window.scrollY;
+  let barHeight = 0, range = 0, length = 0;
+
+  function measure() {
+    barHeight = bar.clientHeight;
+    range = root.scrollHeight - root.clientHeight;
+    length = Math.round(Math.max(48, barHeight * root.clientHeight / root.scrollHeight));
+    bar.hidden = range < 1;
+    findSections();
+    wake();
+  }
+
+  // place in the layout, so headings still sliding into view don't throw it off
+  function pageTop(el) {
+    let y = 0;
+    for (; el; el = el.offsetParent) y += el.offsetTop;
+    return y;
+  }
+
+  function findSections() {
+    sections.forEach(function (s) { s.mark.remove(); });
+    sections = [];
+    document.querySelectorAll(':is(h1, h2):not(.visually-hidden, header *, footer *)').forEach(function (heading) {
+      const name = heading.textContent.trim().replace(/\s+/g, ' ');
+      // a pinned heading moves with the page, so go by the block it is pinned in
+      let start = pageTop(heading);
+      for (let el = heading; el && el.tagName !== 'MAIN'; el = el.parentElement) {
+        if (getComputedStyle(el).position === 'sticky') start = pageTop(el.parentElement);
+      }
+      const top = Math.min(range, Math.max(0, start - 96));
+      const before = sections[sections.length - 1];
+      // skips the ones too close together to tell apart on the bar
+      // and a heading repeated straight after itself, which is the same section
+      if (!name || !heading.offsetHeight || (before && before.name === name) || (before && (top - before.top) / range * (barHeight - length) < 10)) return;
+      sections.push({ name: name, top: sections.length ? top : 0 });
+    });
+    if (sections.length < 2) sections = [];
+    sections.forEach(function (s) {
+      s.mark = document.createElement('span');
+      s.mark.className = 'scroll-pill__mark';
+      s.mark.style.top = Math.round(markAt(s)) + 'px';
+      bar.prepend(s.mark);
+    });
+  }
+
+  // where the middle of the thumb sits when the page is at that section
+  const markAt = function (s) { return s.top / range * (barHeight - length) + length / 2; };
+
+  // a section counts once its heading is in the upper part of the window
+  function sectionAt(top) {
+    let i = sections.length - 1;
+    if (top > range - 2) return i;
+    while (i > 0 && sections[i].top > top + root.clientHeight * 0.3) i--;
+    return i;
+  }
+
+  // the section a press at y goes to: right on it when y is close to its mark
+  function nearMark(y) {
+    return sections.find(function (s) { return Math.abs(markAt(s) - (y - bar.offsetTop)) < 8; });
+  }
+
+  // One note at a time, so a quick drag still plays every step of the scale
+  function playSections() {
+    const now = sectionAt(window.scrollY);
+    if (noteTimer || !window.uiSound || now < 0 || now === noted) return;
+    noted += now > noted ? 1 : -1;
+    window.uiSound.play('detent', { el: bar, note: noted });
+    noteTimer = setTimeout(function () {
+      noteTimer = null;
+      playSections();
+    }, 60);
+  }
+
+  const thumbTop = function () { return Math.min(1, Math.max(0, window.scrollY / range)) * (barHeight - length); };
+
+  function aim() {
+    let to = moving ? 0.35 : 0;
+    if (pointer) {
+      const edge = Math.min(1, Math.max(0, (REACH - (window.innerWidth - pointer.x)) / (REACH - bar.offsetWidth)));
+      const top = bar.offsetTop + thumbTop();
+      const away = Math.max(top - pointer.y, 0, pointer.y - top - length);
+      // half for reaching the edge, the rest for being level with the thumb
+      to = Math.max(to, edge * (0.5 + 0.5 * Math.max(0, 1 - away / REACH)));
+    }
+    near.to = grab === null ? to : 1;
+    press.to = grab === null ? 0 : 1;
+  }
+
+  function draw(settled) {
+    const grown = Math.max(0, near.x);
+    // whole pixels once it stops, so both ends are crisp
+    const snap = settled ? Math.round : function (n) { return n; };
+    const full = snap(length + grown * 8 + stretch.x);
+    const height = snap(Math.max(24, full - squash.x));
+    // grows from its middle, but never past the ends of the bar
+    let top = snap(Math.min(barHeight - full, Math.max(0, thumbTop() + (length - full) / 2)));
+    // squashed against the end it is pulled into: that side stays put
+    if (pulledDown) top += full - height;
+    // Scaled from its middle rather than resized: the browser rounds widths to
+    // whole pixels, which made it lean to one side. The radius undoes the squeeze.
+    const width = 6 + grown * 4 + press.x * 2;
+    thumb.style.borderRadius = '6px / ' + width / 2 + 'px';
+    thumb.style.height = height + 'px';
+    thumb.style.transform = 'translateY(' + top + 'px) scaleX(' + width / 12 + ')';
+    bar.style.setProperty('--near', Math.min(1, grown).toFixed(3));
+
+    const naming = sections.length > 0 && (grab !== null || over);
+    label.classList.toggle('is-shown', naming);
+    if (!naming) return;
+    const y = pointer ? pointer.y - bar.offsetTop : 0;
+    const away = grab === null && pointer && (y < top || y > top + height);
+    const mark = away && nearMark(pointer.y);
+    const target = away ? (y - length / 2) / (barHeight - length) * range : window.scrollY;
+    label.textContent = (mark || sections[sectionAt(target)]).name;
+    const at = mark ? markAt(mark) : away ? y : top + height / 2;
+    label.style.top = Math.min(barHeight - 20, Math.max(20, at)) + 'px';
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.032, (now - last) / 1000);
+    last = now;
+    aim();
+    let busy = false;
+    springs.forEach(function (s) {
+      if (calm) {
+        s.x = s.to;
+        return;
+      }
+      s.v += ((s.to - s.x) * s.stiffness - s.v * s.damping) * dt;
+      s.x += s.v * dt;
+      if (Math.abs(s.to - s.x) < s.close && Math.abs(s.v) < s.close * 10) {
+        s.x = s.to;
+        s.v = 0;
+      } else {
+        busy = true;
+      }
+    });
+    draw(!busy);
+    frame = busy ? requestAnimationFrame(tick) : null;
+  }
+
+  function wake() {
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function scrollPage(top, glide) {
+    if (lenis) lenis.scrollTo(top, glide ? { duration: 0.6 } : { immediate: true });
+    // Lenis ignores a move to where it last meant to go, even if the page has
+    // since been scrolled away from there, so a drag always sets it as well
+    if (!lenis || !glide) window.scrollTo({ top: top, behavior: 'instant' });
+  }
+
+  function dragTo(y, glide) {
+    const room = barHeight - length;
+    const top = y - bar.offsetTop - grab;
+    const over = Math.max(-top, 0, top - room);
+    if (over) pulledDown = top > 0;
+    squash.to = calm ? 0 : 60 * over / (over + 120); // resists more the further it is pulled
+    const mark = glide && nearMark(y);
+    scrollPage(mark ? mark.top : Math.min(1, Math.max(0, top / room)) * range, glide);
+  }
+
+  window.addEventListener('scroll', function () {
+    const top = window.scrollY;
+    stretch.to = calm ? 0 : Math.min(28, Math.abs(top - lastTop) * 0.25);
+    lastTop = top;
+    moving = true;
+    if (grab !== null) playSections();
+    clearTimeout(idle);
+    idle = setTimeout(function () {
+      moving = false;
+      stretch.to = 0;
+      wake();
+    }, 140);
+    wake();
+  }, { passive: true });
+
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    pointer = { x: e.clientX, y: e.clientY };
+    if (window.innerWidth - pointer.x < REACH || near.to) wake();
+  }, { passive: true });
+  root.addEventListener('pointerleave', function () {
+    pointer = null;
+    wake();
+  });
+
+  bar.addEventListener('pointerenter', function () {
+    over = true;
+    wake();
+  });
+  bar.addEventListener('pointerleave', function () {
+    over = false;
+    wake();
+  });
+
+  // Stops text being selected. Done here, as on pointerdown it would also stop
+  // the mousemoves the blue cursor follows, leaving it behind until release
+  bar.addEventListener('mousedown', function (e) { e.preventDefault(); });
+
+  // Hold the thumb to drag it; press anywhere else and the page glides there
+  bar.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    bar.setPointerCapture(e.pointerId);
+    const at = e.clientY - bar.offsetTop - thumbTop();
+    const onThumb = at >= 0 && at <= length;
+    grab = onThumb ? at : length / 2;
+    noted = sectionAt(window.scrollY);
+    bar.classList.add('is-held');
+    if (!onThumb) dragTo(e.clientY, true);
+    wake();
+  });
+  bar.addEventListener('pointermove', function (e) {
+    if (grab !== null && (e.movementY || e.movementX)) dragTo(e.clientY);
+  });
+  bar.addEventListener('lostpointercapture', function () {
+    grab = null;
+    squash.to = 0;
+    bar.classList.remove('is-held');
+    wake();
+  });
+
+  const watch = new ResizeObserver(measure);
+  watch.observe(bar);
+  watch.observe(document.body);
+  measure();
+})();
 
 /**
  * Slides easter egg — a restaging of Android's developer-mode unlock.

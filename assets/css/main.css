@@ -17,6 +17,7 @@
   TOKENS & BASE
     Global design tokens ............. fonts, type scale, measure, colors, elevation, easing
     Light mode color variables ....... .light-mode overrides
+    Scroll pill ...................... page scroll bar, behaviour in main.js
     For text selection custom color .. ::selection / ::-moz-selection
     .dots-bg ......................... fixed dotted backdrop + vignette
     General Styling & Shared Classes . body, headings, links, list markers
@@ -485,6 +486,7 @@ main {
   --z-header:   10;
   --z-float:    20;  /* back / theme / scroll-top buttons */
   --z-nav:      30;  /* open mobile menu */
+  --z-scroll:   35;  /* page scroll bar */
   --z-lightbox: 40;
   --z-cursor:   50;
 
@@ -508,6 +510,119 @@ main {
   --accent-otg:         hsl(258, 56%, 50%);
   --accent-pilotis:     oklch(53% 0.19 23.3);
   --shadow-color: oklch(0% 0 0);
+}
+
+/* Scroll pill
+   Stands in for the browser's scroll bar. The native one stays for touch, with
+   scripts off, and in high contrast, so both halves share one media query. */
+.scroll-pill {
+  display: none;
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (scripting: enabled) and (forced-colors: none) {
+  html {
+    scrollbar-width: none;
+  }
+
+  /* Safari before 18.2 */
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroll-pill:not([hidden]) {
+    display: block;
+    position: fixed;
+    z-index: var(--z-scroll);
+    inset: 3px 0 3px auto;
+    width: 16px;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  /* nothing but the bar to look at while it is dragged */
+  .scroll-pill.is-held,
+  .scroll-pill.is-held .scroll-pill__thumb {
+    cursor: none;
+  }
+
+  body:has(.scroll-pill.is-held) .cursor {
+    visibility: hidden;
+    transition: none;
+  }
+
+  /* The groove and its section marks, there only once the pointer is near.
+     Even widths all round, so everything centers on whole pixels: a 14px groove
+     1px in from the window, and a pill of 6, 10 near (2px gap) or 12 pressed. */
+  .scroll-pill::before {
+    content: "";
+    position: absolute;
+    inset: -2px 1px;
+    border-radius: 99px;
+    background: color-mix(in oklch, var(--ink) 10%, transparent);
+    opacity: var(--near, 0);
+  }
+
+  .scroll-pill__mark {
+    position: absolute;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--ink) 60%, var(--paper));
+    opacity: var(--near, 0);
+  }
+
+  .scroll-pill__label {
+    position: absolute;
+    right: calc(100% + 8px);
+    max-width: 32ch;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: var(--paper);
+    color: var(--ink);
+    font: var(--text-caption-font);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: var(--elevation-2), var(--card-edge);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(8px, -50%) scale(0.92);
+    transform-origin: right center;
+    transition: opacity 0.18s var(--ease-smooth), transform 0.3s var(--ease-bounce-strong);
+  }
+
+  .scroll-pill__label.is-shown {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  /* height, transform, radius and --near are set each frame in main.js */
+  .scroll-pill__thumb {
+    position: absolute;
+    top: 0;
+    left: 2px;
+    width: 12px;
+    will-change: transform;
+    background: color-mix(in oklch, var(--ink) 30%, var(--paper));
+    cursor: grab;
+  }
+
+  .scroll-pill__thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color);
+    /* kept tight and the same size on press: the window edge cuts off the right
+       side, so a wider glow looks like the pill leaning left */
+    box-shadow:
+      0 0 6px color-mix(in oklch, var(--color) 80%, transparent),
+      0 0 14px color-mix(in oklch, var(--color) 40%, transparent);
+    opacity: var(--near, 0);
+  }
 }
 
 /* Smooth transition for color changes */
@@ -5065,7 +5180,7 @@ img[src$=".gif"] {
   border-radius: 100em;
   width: 1em;
   height: 1em;
-  transition: background-color .375s cubic-bezier(.625, .05, 0, 1), height .375s cubic-bezier(.625, .05, 0, 1), width .375s cubic-bezier(.625, .05, 0, 1);
+  transition: background-color .375s cubic-bezier(.625, .05, 0, 1), height .375s cubic-bezier(.625, .05, 0, 1), width .375s cubic-bezier(.625, .05, 0, 1), visibility 0s 0.15s; /* back after a scroll bar drag only once it has caught up */
   position: fixed;
   inset: 0% auto auto 0%;
   pointer-events: none;
