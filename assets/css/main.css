@@ -96,6 +96,16 @@
   animation-name: slide-in;
 }
 
+/* Going back, the page slides the other way. theme-init.js gives the
+   transition this type. */
+html:active-view-transition-type(back)::view-transition-old(page-content) {
+  animation-name: slide-out-back;
+}
+
+html:active-view-transition-type(back)::view-transition-new(page-content) {
+  animation-name: slide-in-back;
+}
+
 main {
   view-transition-name: page-content;
 }
@@ -134,6 +144,18 @@ main {
 @keyframes slide-in {
   from {
     translate: 100vw;
+  }
+}
+
+@keyframes slide-out-back {
+  to {
+    translate: 100vw;
+  }
+}
+
+@keyframes slide-in-back {
+  from {
+    translate: -100vw;
   }
 }
 
