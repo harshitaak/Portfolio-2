@@ -118,7 +118,7 @@ Portfolio/
 - **Content**: Edit text and images directly inside the HTML files.
 - **Theme colors**: Tweak the *Paper / Ink / Color* tokens in [`assets/css/main.css`](assets/css/main.css) — the dark values live in `:root`, the light values in `.light-mode`.
 - **Type scale**: Adjust the `--text-*-font` tokens in the same `:root` block.
-- **Projects**: Add a card in `projects.html` with the right `filter-app` / `filter-product` / `filter-branding` / `filter-books` class, then link it to a new case-study page.
+- **Projects**: Add a card in `projects.html` with the right `filter-digital` / `filter-furniture` / `filter-visual` / `filter-art` class, then link it to a new case-study page.
 - **Analytics**: Replace the GA4 Measurement ID (`G-8TQZB3JJF8`) in each HTML file's `<head>`.
 - **Resume link**: Update the Google Drive link in [`about.html`](about.html).
 - **Domain**: Change [`cname.txt`](cname.txt) and the Pages settings for the repo.
