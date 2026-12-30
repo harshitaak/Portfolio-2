@@ -4268,7 +4268,6 @@ section,
 }
 
 .portfolio .portfolio-link:hover .portfolio-content {
-  transform: translateY(-4px);
   box-shadow: var(--elevation-2);
 }
 
