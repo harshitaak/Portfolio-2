@@ -40,6 +40,15 @@ export function thumbnail(vault, post) {
   return `<img src="/${vault}/${file.replaceAll("&", "&amp;")}" alt="" eleventy:widths="600">`;
 }
 
+// Minutes to read a note, at 200 words a minute. Comments, pictures, link addresses
+// and HTML tags aren't read.
+export function readingTime(text) {
+  const words = text
+    .replace(/%%[\s\S]*?%%|!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)|<[^>]+>|\]\([^)]*\)/g, " ")
+    .match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [];
+  return Math.max(1, Math.round(words.length / 200));
+}
+
 // An SVG as markup for the page, without its XML header.
 function drawing(file, label) {
   return fs.readFileSync(file, "utf8")

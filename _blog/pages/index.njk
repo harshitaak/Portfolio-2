@@ -29,7 +29,7 @@ ogType: website
             <div class="post-list__text">
             <h2 class="post-list__title">{{ post.data.title }}</h2>
             {% if post.data.description %}<p>{{ post.data.description }}</p>{% endif %}
-            <p class="post__meta"><time datetime="{{ post.date | isoDay }}">{{ post.date | day }}</time>{% if post.data.notLive %} · <mark>{{ post.data.notLive }}</mark>{% endif %}</p>
+            <p class="post__meta"><time datetime="{{ post.date | isoDay }}">{{ post.date | day }}</time> · {{ post.rawInput | readingTime }} min read{% if post.data.notLive %} · <mark>{{ post.data.notLive }}</mark>{% endif %}</p>
             </div>
           </a>
         </li>
