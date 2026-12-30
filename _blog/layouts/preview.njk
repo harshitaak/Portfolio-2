@@ -29,7 +29,7 @@
     }
   }
 
-  /* the two looks of the project filters: at rest for a draft, selected for a hidden post */
+  /* the look of a selected project filter: blue for a hidden post, orange for a draft */
   .post-status {
     display: inline-flex;
     align-items: center;
@@ -37,9 +37,9 @@
     margin-left: 12px;
     padding: 4px 12px 4px 10px;
     border-radius: 45px;
-    background: var(--paper);
-    box-shadow: var(--elevation-1), var(--card-edge);
-    color: color-mix(in srgb, var(--ink), transparent 25%);
+    background: color-mix(in srgb, var(--color), transparent 90%);
+    box-shadow: inset 0 0 0 1.5px var(--color);
+    color: var(--ink);
     font-family: "Satoshi-Medium", var(--default-font);
     font-size: 14px;
     white-space: nowrap;
@@ -48,17 +48,12 @@
   .post-status > svg {
     width: 16px;
     height: 16px;
-    color: color-mix(in srgb, var(--ink), var(--paper) 50%);
-  }
-
-  .post-status--hidden {
-    background: color-mix(in srgb, var(--color), transparent 90%);
-    box-shadow: inset 0 0 0 1.5px var(--color);
-    color: var(--ink);
-  }
-
-  .post-status--hidden > svg {
     color: var(--color);
+  }
+
+  /* the site has no orange: this is its red, turned and lifted a little */
+  .post-status:not(.post-status--hidden) {
+    --color: oklch(from var(--color-2) calc(l + 0.08) c 60);
   }
 
   @media (max-width: 575px) {
