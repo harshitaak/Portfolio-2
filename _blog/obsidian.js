@@ -17,7 +17,7 @@ export const writing = process.argv.includes("--serve");
 // Otherwise, why not; the preview shows this beside the date.
 export function notLive(file, data) {
   if (!/(^|\/)Published\//.test(file)) return "Draft";
-  return data.publish === false ? "Hidden, publish is unticked" : "";
+  return data.publish === false ? "Publish is unticked" : "";
 }
 
 // Obsidian links by file name alone, wherever the file is in the vault. A build can't

@@ -29,6 +29,46 @@
     }
   }
 
+  /* the two looks of the project filters: at rest for a draft, selected for a hidden post */
+  .post-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 12px;
+    padding: 4px 12px 4px 10px;
+    border-radius: 45px;
+    background: var(--paper);
+    box-shadow: var(--elevation-1), var(--card-edge);
+    color: color-mix(in srgb, var(--ink), transparent 25%);
+    font-family: "Satoshi-Medium", var(--default-font);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .post-status > svg {
+    width: 16px;
+    height: 16px;
+    color: color-mix(in srgb, var(--ink), var(--paper) 50%);
+  }
+
+  .post-status--hidden {
+    background: color-mix(in srgb, var(--color), transparent 90%);
+    box-shadow: inset 0 0 0 1.5px var(--color);
+    color: var(--ink);
+  }
+
+  .post-status--hidden > svg {
+    color: var(--color);
+  }
+
+  @media (max-width: 575px) {
+    .post-status {
+      display: flex;
+      width: max-content;
+      margin: 12px 0 0;
+    }
+  }
+
   /* on the site, a link to a note that isn't live is only words */
   html:not(.with-drafts) a[data-not-live] {
     color: inherit;
@@ -46,14 +86,15 @@
     if (!list) return;
 
     const posts = Array.from(list.children);
-    const waiting = posts.filter((post) => post.querySelector('.post__meta mark')).length;
+    const waiting = posts.filter((post) => post.querySelector('.post-status')).length;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'preview-drafts';
 
     function show() {
-      const shown = drafts ? posts : posts.filter((post) => !post.querySelector('.post__meta mark'));
+      const shown = drafts ? posts : posts.filter((post) => !post.querySelector('.post-status'));
       list.replaceChildren(...shown);
+      if (window.lucide) lucide.createIcons(); // for the ones that were out of the page
       document.querySelector('.post-list__empty').hidden = shown.length > 0;
       button.textContent = drafts ? 'Hide drafts' : 'Show drafts (' + waiting + ')';
     }

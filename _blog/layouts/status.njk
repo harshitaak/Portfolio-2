@@ -1,0 +1,2 @@
+{# Why a note isn't live, for the preview only. Looks in preview.njk. -#}
+<span class="post-status{% if status != "Draft" %} post-status--hidden{% endif %}"><i data-lucide="{{ "pencil-line" if status == "Draft" else "eye-off" }}"></i>{{ status }}</span>
