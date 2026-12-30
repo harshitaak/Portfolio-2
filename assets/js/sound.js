@@ -11,6 +11,7 @@
                                  close. Each filter is a step of the scale above the last,
                                  and the row pans from left to right.
     .navmenu a, .logo            each page has its own note, then a swish as it slides in
+    browser back / forward       the arrival swish, from the left or the right
     #floating-back-button        a swish heading off to the right, as the page does, then
                                  the arrival swish from the left
     #theme-toggle,               a light switch click, its thump higher for light and
@@ -580,13 +581,22 @@
       back = saved[1] === 'back';
       sessionStorage.removeItem(ARRIVE_KEY);
     } catch (e) { /* private mode */ }
-    if (!on || !left || Date.now() - left > ARRIVE_MS) return;
+    let arrived = left > 0 && Date.now() - left <= ARRIVE_MS;
+
+    // The browser's own back and forward buttons leave no click behind.
+    const nav = window.navigation && navigation.activation;
+    if (nav && nav.navigationType === 'traverse' && nav.from) {
+      arrived = true;
+      back = nav.entry.index < nav.from.index;
+    }
+    if (!on || !arrived) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (createContext()) play('arrive', { back: back });
   }
   // Going back usually restores the page from the back/forward cache, where
-  // no script runs again, so the arrival is played from here too.
-  window.addEventListener('pageshow', function (e) { if (e.persisted) playArrival(); });
+  // no script runs again, so the arrival is played from here too. A moment
+  // later, once navigation.activation is about this visit.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) setTimeout(playArrival); });
 
   /* ---- Open and close ----
      Follows the state rather than the click, so every way of closing sounds:
