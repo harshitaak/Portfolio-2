@@ -13,6 +13,8 @@
     .navmenu a, .logo            each page has its own note, then a swish as it slides in
     #floating-back-button        a swish heading off to the right, as the page does, then
                                  the arrival swish from the left
+    .post-list__item             the card sound, then the arrival swish
+    .post__more a                the arrival swish from the left
     #theme-toggle,               a light switch click, its thump higher for light and
     #floating-theme-toggle       lower for dark
     .scroll-top                  a soft rise as it is pressed, a landing note at the top
@@ -61,7 +63,7 @@
   // What sounds without any markup, as [selector, sound]. data-sound wins over these.
   const AUTO = [
     ['.btn-fly', 'button'],
-    ['.portfolio-link', 'card'],
+    ['.portfolio-link, .post-list__item', 'card'],
     ['.portfolio-filters li', 'detent'],
     ['.navmenu a[href], .logo', 'page'],
     ['#floating-back-button', 'back']
@@ -565,7 +567,7 @@
   const ARRIVE_MS = 3000;
 
   document.addEventListener('click', function (e) {
-    const link = e.target.closest && e.target.closest('.navmenu a[href], .logo, #floating-back-button');
+    const link = e.target.closest && e.target.closest('.navmenu a[href], .logo, #floating-back-button, .post-list__item, .post__more a');
     if (!link || !on || link.matches('.js-deck-egg')) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const back = link.id === 'floating-back-button' ||
