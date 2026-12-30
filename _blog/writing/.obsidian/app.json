@@ -1,6 +1,6 @@
 {
   "newFileLocation": "folder",
   "newFileFolderPath": "Drafts",
-  "attachmentFolderPath": "images",
+  "attachmentFolderPath": "./",
   "alwaysUpdateLinks": true
 }

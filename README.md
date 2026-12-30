@@ -25,7 +25,7 @@ No bundler or dev server dependency is required. Because the pages load assets b
 
 ### Blog
 
-Posts are Markdown notes in `_blog/writing/`, which opens in Obsidian as a vault. Double-click `start-blog.cmd` to preview them at `http://localhost:8080/blog/`. A note goes on the site once it is moved from `Drafts` to `Published` and pushed to `main`; unticking its `publish` box hides it again. Drafts are git-ignored.
+Posts are Markdown notes in `_blog/writing/`, which opens in Obsidian as a vault. Double-click `start-blog.cmd` to preview them at `http://localhost:8080/blog/`. Each post is a folder with its note and pictures. It goes on the site once it is moved from `Drafts` to `Published` and pushed to `main`; unticking its `publish` box hides it again. Drafts are git-ignored.
 
 ## Pages
 

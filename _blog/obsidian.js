@@ -20,13 +20,18 @@ export function notLive(file, data) {
   return data.publish === false ? "Publish is unticked" : "";
 }
 
-// Obsidian links by file name alone, wherever the file is in the vault. A build can't
-// see Drafts, which only exists on the computer they are written on.
-function find(vault, name) {
-  const wanted = path.posix.basename(name).toLowerCase();
-  return fs.readdirSync(vault, { recursive: true })
+// Obsidian links by file name alone, wherever the file is in the vault, and adds the
+// folders when two share a name. Without them, the one beside the note wins. A build
+// can't see Drafts, which only exists on the computer they are written on.
+function find(vault, name, note = "") {
+  const wanted = name.toLowerCase().replace(/^(\.?\/)+/, "");
+  const beside = path.posix.dirname(note.replace(/^\.\//, "")).toLowerCase() + "/";
+  const files = fs.readdirSync(vault, { recursive: true })
     .map((file) => file.replaceAll("\\", "/"))
-    .find((file) => !(writing ? /^(Templates|\.)/ : /^(Templates|Drafts|\.)/).test(file) && path.posix.basename(file).toLowerCase() === wanted);
+    .filter((file) => !(writing ? /^(Templates|\.)/ : /^(Templates|Drafts|\.)/).test(file) && path.posix.basename(file).toLowerCase() === path.posix.basename(wanted));
+  return files.find((file) => wanted.includes("/") && file.toLowerCase().endsWith(wanted)) ||
+    files.find((file) => `${vault}/${path.posix.dirname(file)}/`.toLowerCase() === beside) ||
+    files[0];
 }
 
 // The picture for the blog list: the note's "thumbnail", or else the first picture in it.
@@ -34,7 +39,7 @@ export function thumbnail(vault, post) {
   const text = post.data.thumbnail || post.rawInput.replace(/^```[\s\S]*?^```|`[^`\n]*`|%%[\s\S]*?%%/gm, "");
   const match = /!?\[\[([^\]|]+\.\w+)[^\]]*\]\]|!\[[^\]]*\]\((?!https?:)([^)]+)\)/.exec(text);
   const name = match ? match[1] || decodeURI(match[2]) : post.data.thumbnail;
-  const file = name && find(vault, name);
+  const file = name && find(vault, name, post.page.inputPath);
   if (!file) return "";
   if (/\.svg$/i.test(file)) return drawing(path.join(vault, file), "");
   return `<img src="/${vault}/${file.replaceAll("&", "&amp;")}" alt="" eleventy:widths="600">`;
@@ -121,7 +126,7 @@ export default function obsidian(md, { vault, slugify }) {
     if (/^https?:/.test(src)) {
       picture = `<img src="${esc(src)}" alt="${esc(caption)}" loading="lazy" eleventy:ignore>`;
     } else {
-      const file = find(vault, src);
+      const file = find(vault, src, env.page?.inputPath);
       if (!file || !/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(file)) {
         problem(env, file ? `"${src}" can't be embedded, only pictures can` : `there is no picture called "${src}"`);
         return `<mark>${esc(src)}?</mark>`;

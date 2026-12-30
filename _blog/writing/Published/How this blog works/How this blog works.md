@@ -10,10 +10,10 @@ This note is a post. The file name is its title, and everything below is plain M
 
 ## Writing one
 
-1. Make a new note. It starts in **Drafts**. Then insert the **Post** template.
-2. Write. Pictures can be pasted straight in.
+1. In **Drafts**, make a folder for the post and a new note inside it. Then insert the **Post** template.
+2. Write. Pictures can be pasted straight in, and are kept in the same folder.
 3. The blog list shows the first picture in the note. To use another, name it in `thumbnail`.
-4. When it's ready to be seen, move it to **Published**.
+4. When it's ready to be seen, move the folder to **Published**. Its pictures go with it.
 
 > [!tip] Nothing goes out by accident
 > Drafts never leave this computer. To take a post down without moving it, untick `publish`, as this one is.

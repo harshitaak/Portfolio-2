@@ -1,9 +1,0 @@
-<svg class="diagram-build" viewBox="0 0 640 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle class="db-pop" style="--step:0" cx="110" cy="130" r="16" fill="var(--color, oklch(65% 0.11 240))"/>
-  <path class="db-rise" style="--step:1" d="M210 130C226 124 240 112 258 112a18 18 0 0 1 0 36C240 148 226 136 210 130z" fill="var(--color, oklch(65% 0.11 240))"/>
-  <path class="db-rise" style="--step:2" d="M352 130a18 18 0 0 1 18-18c16 0 18 10 34 6 8-24 20-30 38-30h84a42 42 0 0 1 0 84h-84c-18 0-30-6-38-30-16-4-18 6-34 6a18 18 0 0 1-18-18z" fill="var(--color, oklch(65% 0.11 240))"/>
-  <g stroke="var(--ink, oklch(65% 0 0))" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path pathLength="1" style="--step:0.6" d="M146 130h36m-10-9 10 9-10 9"/>
-    <path pathLength="1" style="--step:1.6" d="M296 130h36m-10-9 10 9-10 9"/>
-  </g>
-</svg>

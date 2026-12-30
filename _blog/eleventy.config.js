@@ -2,6 +2,7 @@
 // The rest of the site is hand-written HTML and is never read or changed from here.
 //
 // Notes in Published go on the site, unless "publish" is unticked. Drafts stay here.
+// A post with pictures is a folder, holding the note and its pictures.
 //
 //   npm run write   preview the whole site on http://localhost:8080, drafts too
 //   npm run build   build only the live notes, as the deploy does
@@ -16,7 +17,7 @@ export default function (config) {
 
   config.addGlobalData("writing", writing);
   config.ignores.add("writing/Templates/**");
-  config.addWatchTarget("./writing/images/");
+  config.addWatchTarget("./writing/**/*.{png,jpg,jpeg,webp,gif,avif,svg}");
   config.watchIgnores.add("writing/.obsidian/**"); // Obsidian saves its layout on every click
 
   config.addPreprocessor("publish", "md", (data) => {
