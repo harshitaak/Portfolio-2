@@ -11,7 +11,8 @@
                                  close. Each filter is a step of the scale above the last,
                                  and the row pans from left to right.
     .navmenu a, .logo            each page has its own note, then a swish as it slides in
-    #floating-back-button        a swish heading off to the left, then the arrival swish
+    #floating-back-button        a swish heading off to the right, as the page does, then
+                                 the arrival swish from the left
     #theme-toggle,               a light switch click, its thump higher for light and
     #floating-theme-toggle       lower for dark
     .scroll-top                  a soft rise as it is pressed, a landing note at the top
@@ -211,24 +212,25 @@
       tone(out, t, { type: 'triangle', freq: note(opts.note || 0, 4) * v, peak: 0.2, attack: 0.003, length: 0.3 });
     },
     back(out, t, v) {
-      // Leaving the way the button points: from the middle out to the left,
-      // on A4, the note the home page has.
+      // Leaving with the page: from the middle out to the right, on A4,
+      // the note the home page has.
       let dest = out;
       if (ctx.createStereoPanner) {
         dest = ctx.createStereoPanner();
         dest.pan.setValueAtTime(0, t);
-        dest.pan.linearRampToValueAtTime(-0.8, t + 0.25);
+        dest.pan.linearRampToValueAtTime(0.8, t + 0.25);
         dest.connect(out);
       }
       noise(dest, t, { freq: 2200 * v, to: 800 * v, q: 0.9, peak: 0.25, attack: 0.03, length: 0.25 });
       tone(out, t, { type: 'triangle', freq: note(0, 4) * v, peak: 0.2, attack: 0.003, length: 0.2 });
     },
-    arrive(out, t, v) {
-      // Follows the page: in from the right, settling in the middle.
+    arrive(out, t, v, opts) {
+      // Follows the page: in from the right, or the left when going
+      // back, settling in the middle.
       let dest = out;
       if (ctx.createStereoPanner) {
         dest = ctx.createStereoPanner();
-        dest.pan.setValueAtTime(0.8, t);
+        dest.pan.setValueAtTime(opts.back ? -0.8 : 0.8, t);
         dest.pan.linearRampToValueAtTime(0, t + 0.5);
         dest.connect(out);
       }
@@ -566,18 +568,21 @@
     const link = e.target.closest && e.target.closest('.navmenu a[href], .logo, #floating-back-button');
     if (!link || !on || link.matches('.js-deck-egg')) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    try { sessionStorage.setItem(ARRIVE_KEY, Date.now()); } catch (err) { /* private mode */ }
+    const back = link.id === 'floating-back-button';
+    try { sessionStorage.setItem(ARRIVE_KEY, Date.now() + (back ? ' back' : '')); } catch (err) { /* private mode */ }
   }, true);
 
   function playArrival() {
-    let left = 0;
+    let left = 0, back = false;
     try {
-      left = Number(sessionStorage.getItem(ARRIVE_KEY));
+      const saved = (sessionStorage.getItem(ARRIVE_KEY) || '').split(' ');
+      left = Number(saved[0]);
+      back = saved[1] === 'back';
       sessionStorage.removeItem(ARRIVE_KEY);
     } catch (e) { /* private mode */ }
     if (!on || !left || Date.now() - left > ARRIVE_MS) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (createContext()) play('arrive');
+    if (createContext()) play('arrive', { back: back });
   }
   // Going back usually restores the page from the back/forward cache, where
   // no script runs again, so the arrival is played from here too.

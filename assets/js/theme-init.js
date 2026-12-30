@@ -1,7 +1,8 @@
 /**
  * Runs synchronously in <head> before main.css so light mode paints correctly
  * on full page navigations (avoids flash of dark theme when pref is light).
- * Also picks the favicon variant, which tracks the OS scheme rather than this one.
+ * Also picks the favicon variant, which tracks the OS scheme rather than this one,
+ * and turns the page slide around when going back.
  */
 (function () {
   try {
@@ -55,4 +56,13 @@
   } catch (e) {
     /* leave the static favicon in place */
   }
+
+  // Going back, by the back button or the browser's own. Here in <head> because
+  // pagereveal fires before the first paint; it also fires on a page restored
+  // from the back/forward cache.
+  window.addEventListener('pagereveal', function (e) {
+    var nav = window.navigation && navigation.activation;
+    if (!e.viewTransition || !e.viewTransition.types || !nav || !nav.from) return;
+    if (nav.navigationType === 'traverse' && nav.entry.index < nav.from.index) e.viewTransition.types.add('back');
+  });
 })();
