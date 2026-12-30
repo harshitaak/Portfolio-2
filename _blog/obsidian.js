@@ -36,9 +36,10 @@ function find(vault, name, note = "") {
 
 // The picture for the blog list: the note's "thumbnail", or else the first picture in it.
 export function thumbnail(vault, post) {
-  const text = post.data.thumbnail || post.rawInput.replace(/^```[\s\S]*?^```|`[^`\n]*`|%%[\s\S]*?%%/gm, "");
+  const chosen = String(post.data.thumbnail || ""); // [[picture.png]] without quotes is a list in YAML
+  const text = chosen || post.rawInput.replace(/^```[\s\S]*?^```|`[^`\n]*`|%%[\s\S]*?%%/gm, "");
   const match = /!?\[\[([^\]|]+\.\w+)[^\]]*\]\]|!\[[^\]]*\]\((?!https?:)([^)]+)\)/.exec(text);
-  const name = match ? match[1] || decodeURI(match[2]) : post.data.thumbnail;
+  const name = match ? match[1] || decodeURI(match[2]) : chosen;
   const file = name && find(vault, name, post.page.inputPath);
   if (!file) return "";
   if (/\.svg$/i.test(file)) return drawing(path.join(vault, file), "");
