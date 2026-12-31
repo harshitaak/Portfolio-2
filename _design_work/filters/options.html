@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter chip options</title>
+<link rel="stylesheet" href="../../assets/css/satoshi.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<style>
+  body { margin: 0; }
+  .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr)); min-height: 100vh; }
+  .side { padding: 32px; background: var(--paper); color: var(--ink); }
+  .side h2 { margin: 0 0 24px; font-size: 24px; color: var(--ink); }
+  .side h3 { margin: 0; font-size: 16px; color: var(--ink); }
+  .side p { margin: 4px 0 16px; font-size: 14px; color: color-mix(in srgb, var(--ink), transparent 30%); }
+  article { margin-bottom: 40px; }
+  .side .row { display: block; margin: 0; padding: 16px 0 0; background: none; }
+  .side .row .chips { justify-content: flex-start; margin: 0; gap: 12px; max-width: none; list-style: none; }
+  .side .row .chips li { padding: 10px 18px; }
+
+  /* the chips as they were when these were compared */
+  .side .chips { display: flex; flex-wrap: wrap; }
+  .side .chips li { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 8px; border-radius: 30px; background: var(--paper); color: color-mix(in srgb, var(--ink), transparent 25%); font: 500 14px/1.5 "Satoshi-Medium", var(--default-font); cursor: pointer; box-shadow: var(--elevation-1); transition: all 0.3s ease; }
+  .side .chips li:hover { transform: translateY(-2px); box-shadow: var(--elevation-2); color: var(--ink); }
+  .side .chips li.filter-active { transform: none; color: var(--ink); box-shadow: var(--elevation-1), inset 0 0 0 1.5px var(--color); }
+  .side .chips li::before { content: ""; position: absolute; left: var(--pour-x, 50%); top: var(--pour-y, 50%); z-index: -1; width: 230%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color), transparent 90%); translate: -50% -50%; scale: 0; transition: scale 0.4s var(--ease-smooth); }
+  .side .chips li.filter-active::before { scale: 1; }
+  .side .chips svg { flex-shrink: 0; width: 20px; height: 20px; color: color-mix(in srgb, var(--ink), var(--paper) 50%); }
+  .side .chips li.filter-active svg { color: var(--color); }
+
+  /* today */
+  .side .opt-now li { color: var(--ink); font-family: var(--default-font); font-weight: 600; }
+  .side .opt-now li::before { background: var(--color); }
+  .side .opt-now li.filter-active { color: var(--paper) !important; box-shadow: var(--elevation-1) !important; }
+  .side .opt-now li.filter-active svg { color: var(--paper) !important; }
+
+  /* 1 */
+  .side .opt-a li::before { background: color-mix(in srgb, var(--color), transparent 84%); }
+  .side .opt-a li.filter-active { box-shadow: var(--elevation-1), inset 0 0 0 1px color-mix(in srgb, var(--color), transparent 55%) !important; }
+
+  /* 2 */
+  .side .opt-b li::before { display: none; }
+  .side .opt-b li.filter-active { box-shadow: var(--elevation-1), inset 0 0 0 1.5px var(--color) !important; }
+
+  /* 3 */
+  .side .opt-c li::before { display: none; }
+  .side .opt-c li:not(.filter-active) { box-shadow: none; }
+  .side .opt-c li.filter-active { box-shadow: var(--elevation-2), var(--card-edge) !important; }
+
+  /* 4 */
+  .side .opt-d .chips { position: relative; isolation: isolate; width: max-content; max-width: 100%; gap: 0 !important; padding: 4px !important; border-radius: 45px; box-shadow: var(--elevation-1), var(--card-edge); }
+  .side .opt-d li { box-shadow: none !important; transform: none !important; background: none !important; overflow: visible !important; }
+  .side .opt-d li::before { display: none; }
+  .opt-d .slide { position: absolute; z-index: -1; left: 0; top: 0; border-radius: 30px; background: color-mix(in srgb, var(--color), transparent 84%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color), transparent 55%); transition: all 0.4s var(--ease-snap); }
+
+  /* 5: the site's own styles */
+  .side .opt-e { padding: 16px 0 0; }
+  .side .opt-e .portfolio-filters { margin: 0; list-style: none; }
+</style>
+</head>
+<body>
+<div class="sides"><section class="side dark"><h2>Dark</h2><article><h3>Live site today</h3><p>Solid blue, for comparison.</p><div class="row opt-now"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>1. Soft tint</h3><p>A light wash of blue, a thin blue edge and a blue icon.</p><div class="row opt-a"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>2. Edge only</h3><p>No fill. A thin blue line and a blue icon mark the choice.</p><div class="row opt-b"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>3. Lifted</h3><p>The other chips lie flat. The chosen one is raised like a card, with a blue icon.</p><div class="row opt-c"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>4. One bar</h3><p>All filters share one surface, like your header menu, and the tint slides between them.</p><div class="row opt-d"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>5. One bar, edge and tint</h3><p>The bar from 4, with the blue line from 2 and a faint tint from 1. This is on Projects.</p><div class="portfolio opt-e"><ul class="portfolio-filters"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article></section><section class="side light-mode"><h2>Light</h2><article><h3>Live site today</h3><p>Solid blue, for comparison.</p><div class="row opt-now"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>1. Soft tint</h3><p>A light wash of blue, a thin blue edge and a blue icon.</p><div class="row opt-a"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>2. Edge only</h3><p>No fill. A thin blue line and a blue icon mark the choice.</p><div class="row opt-b"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>3. Lifted</h3><p>The other chips lie flat. The chosen one is raised like a card, with a blue icon.</p><div class="row opt-c"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>4. One bar</h3><p>All filters share one surface, like your header menu, and the tint slides between them.</p><div class="row opt-d"><ul class="chips"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article><article><h3>5. One bar, edge and tint</h3><p>The bar from 4, with the blue line from 2 and a faint tint from 1. This is on Projects.</p><div class="portfolio opt-e"><ul class="portfolio-filters"><li><i data-lucide="layers" class="portfolio-filter-icon" aria-hidden="true"></i>All</li><li class="filter-active"><i data-lucide="monitor-smartphone" class="portfolio-filter-icon" aria-hidden="true"></i>Digital</li><li><i data-lucide="armchair" class="portfolio-filter-icon" aria-hidden="true"></i>Furniture</li><li><i data-lucide="palette" class="portfolio-filter-icon" aria-hidden="true"></i>Visual</li><li><i data-lucide="brush" class="portfolio-filter-icon" aria-hidden="true"></i>Art</li></ul></div></article></section></div>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  lucide.createIcons();
+  function slide(ul) {
+    const on = ul.querySelector('.filter-active'), s = ul.querySelector('.slide');
+    if (!s) return;
+    s.style.cssText = 'transform:translate(' + on.offsetLeft + 'px,' + on.offsetTop + 'px);width:' + on.offsetWidth + 'px;height:' + on.offsetHeight + 'px';
+  }
+  document.querySelectorAll('.opt-d .chips').forEach(function (ul) { ul.insertAdjacentHTML('beforeend', '<span class="slide"></span>'); });
+  function bar(ul) {
+    const around = ul.getBoundingClientRect(), at = ul.querySelector('.filter-active').getBoundingClientRect();
+    ul.classList.toggle('is-leftward', at.left - around.left < parseFloat(ul.style.getPropertyValue('--pill-left')));
+    ul.style.setProperty('--pill-left', at.left - around.left + 'px');
+    ul.style.setProperty('--pill-right', around.right - at.right + 'px');
+  }
+  function all() { document.querySelectorAll('.portfolio-filters').forEach(bar);  document.querySelectorAll('.chips').forEach(slide); }
+  document.fonts.ready.then(all);
+  window.addEventListener('resize', all);
+  document.addEventListener('pointerdown', function (e) {
+    const li = e.target.closest('.chips li, .portfolio-filters li');
+    if (!li || li.classList.contains('filter-active')) return;
+    const box = li.getBoundingClientRect();
+    li.style.setProperty('--pour-x', e.clientX - box.left + 'px');
+    li.style.setProperty('--pour-y', e.clientY - box.top + 'px');
+    li.parentElement.querySelector('.filter-active').classList.remove('filter-active');
+    li.classList.add('filter-active');
+    if (li.parentElement.matches('.portfolio-filters')) bar(li.parentElement);
+    else slide(li.parentElement);
+  });
+</script>
+</body>
+</html>

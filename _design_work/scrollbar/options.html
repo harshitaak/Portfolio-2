@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-bar="now">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Scroll bar options</title>
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+  <link href="../../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <style>
+    .options {
+      max-width: 1100px;
+    }
+
+    .options .lead-text {
+      font: var(--text-body-font);
+      margin: 0;
+      max-width: 60ch;
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 48px 32px;
+      margin-top: 48px;
+    }
+
+    .bars h2 {
+      font: var(--text-subtitle-font);
+      margin: 0 0 4px;
+    }
+
+    .bars p {
+      font: var(--text-caption-font);
+      margin: 0;
+    }
+
+    .bars .about {
+      color: color-mix(in srgb, var(--ink), var(--paper) 25%);
+      min-height: 4.5em;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      position: relative;
+      height: 260px;
+      margin-top: 16px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--elevation-1), var(--card-edge);
+    }
+
+    .panel__scroll {
+      height: 100%;
+      overflow-y: scroll;
+      padding: 24px;
+    }
+
+    .panel__scroll p + p {
+      margin-top: 16px;
+    }
+
+    .use {
+      margin-top: 16px;
+      padding: 8px 16px;
+      border: 1.5px solid var(--color);
+      border-radius: 8px;
+      background: none;
+      color: var(--color);
+      font: var(--text-caption-font);
+    }
+
+    .use[aria-pressed="true"] {
+      background: var(--color);
+      color: var(--paper);
+    }
+
+    /* ---- Options drawn by the browser ---- */
+
+    :is(html[data-bar="quiet"], [data-bar="quiet"] > .panel__scroll) {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklch, var(--ink) 35%, transparent) transparent;
+    }
+
+    :is(html[data-bar="pill"], [data-bar="pill"] > .panel__scroll)::-webkit-scrollbar,
+    :is(html[data-bar="blue"], [data-bar="blue"] > .panel__scroll)::-webkit-scrollbar {
+      width: 14px;
+    }
+
+    :is(html[data-bar="pill"], [data-bar="pill"] > .panel__scroll)::-webkit-scrollbar-track,
+    :is(html[data-bar="blue"], [data-bar="blue"] > .panel__scroll)::-webkit-scrollbar-track {
+      background: var(--paper);
+    }
+
+    /* the see-through border is the space around the pill; less of it on hover */
+    :is(html[data-bar="pill"], [data-bar="pill"] > .panel__scroll)::-webkit-scrollbar-thumb,
+    :is(html[data-bar="blue"], [data-bar="blue"] > .panel__scroll)::-webkit-scrollbar-thumb {
+      min-height: 48px;
+      border: 4px solid transparent;
+      border-radius: 7px;
+      background: color-mix(in oklch, var(--ink) 30%, var(--paper)) padding-box;
+    }
+
+    :is(html[data-bar="blue"], [data-bar="blue"] > .panel__scroll)::-webkit-scrollbar-thumb {
+      background-color: var(--color);
+    }
+
+    :is(html[data-bar="pill"], [data-bar="pill"] > .panel__scroll)::-webkit-scrollbar-thumb:is(:hover, :active) {
+      border-width: 2px;
+      background-color: color-mix(in oklch, var(--ink) 55%, var(--paper));
+    }
+
+    :is(html[data-bar="blue"], [data-bar="blue"] > .panel__scroll)::-webkit-scrollbar-thumb:is(:hover, :active) {
+      border-width: 2px;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      :is(html[data-bar="pill"], [data-bar="pill"] > .panel__scroll) {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in oklch, var(--ink) 30%, var(--paper)) var(--paper);
+      }
+
+      :is(html[data-bar="blue"], [data-bar="blue"] > .panel__scroll) {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color) var(--paper);
+      }
+    }
+
+    /* ---- Options we draw, over a hidden native bar ---- */
+
+    html:is([data-bar="fader"], [data-bar="glow"], [data-bar="line"]),
+    :is([data-bar="fader"], [data-bar="glow"], [data-bar="line"]) > .panel__scroll {
+      scrollbar-width: none;
+    }
+
+    .bar {
+      position: absolute;
+      z-index: 2;
+      inset: 8px 4px 8px auto;
+      width: 20px;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .bar:active {
+      cursor: grabbing;
+    }
+
+    body > .bar {
+      position: fixed;
+      z-index: 9990;
+    }
+
+    .bar__thumb {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      border-radius: 99px;
+    }
+
+    /* a groove with a raised cap, like a mixing desk */
+    .bar--fader::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 50%;
+      width: 4px;
+      margin-left: -2px;
+      border-radius: 2px;
+      background: color-mix(in oklch, var(--ink) 8%, var(--paper));
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .bar--fader .bar__thumb {
+      width: 16px;
+      height: 36px;
+      margin-left: -8px;
+      border-radius: 5px;
+      background: linear-gradient(var(--color), var(--color)) center / 10px 2px no-repeat, color-mix(in oklch, var(--ink) 10%, var(--paper));
+      box-shadow: var(--elevation-2), var(--card-edge);
+    }
+
+    /* a thin pill that lights up while it moves */
+    .bar--glow .bar__thumb {
+      width: 4px;
+      margin-left: -2px;
+      background: color-mix(in oklch, var(--ink) 30%, var(--paper));
+      transition: background-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .bar--glow:is(.is-moving, :hover) .bar__thumb {
+      background: var(--color);
+      box-shadow: 0 0 10px var(--color);
+      transition-duration: 0.12s;
+    }
+
+    /* a pen line that follows the page down */
+    .bar--line svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      fill: none;
+      stroke-linecap: round;
+    }
+
+    .bar--line .rest {
+      stroke: color-mix(in oklch, var(--ink) 14%, transparent);
+      stroke-width: 2;
+    }
+
+    .bar--line .drawn {
+      stroke: var(--color);
+      stroke-width: 5;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor"></div>
+
+  <main class="main">
+    <div class="container options py-5">
+      <div class="d-flex align-items-start justify-content-between gap-3">
+        <div>
+          <h1>Scroll bar options</h1>
+          <p class="lead-text">Scroll inside each card to try it, or use it on this whole page to see it at full height.</p>
+        </div>
+        <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto"
+          aria-live="polite">
+          <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+            <mask class="moon" id="moon-mask">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              <circle cx="24" cy="10" r="6" fill="black" />
+            </mask>
+            <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+            <g class="sun-beams">
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </g>
+          </svg>
+        </button>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </main>
+
+  <script src="../../assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/sound.js"></script>
+  <script>
+    const OPTIONS = [
+      ['now', 'On the site now', 'No styling, so the browser picks. In dark mode that is a bright white track.'],
+      ['quiet', 'Quiet', 'Thin and grey on the page color, with no track. The simplest, and the same in every browser.'],
+      ['pill', 'Soft pill', 'A rounded grey pill with space around it, wider under the pointer. Firefox shows Quiet.'],
+      ['blue', 'Blue pill', 'The same pill in your accent blue. Firefox shows a plain thin blue bar.'],
+      ['glow', 'Glow', 'A thin line that lights up blue while the page moves, then settles back to grey.'],
+      ['fader', 'Fader', 'A raised cap in a groove, like a mixing desk, with the shadow your cards have.'],
+      ['line', 'Pen line', 'A hand-drawn blue line, like the ones under your headings, that draws itself down as you read.']
+    ];
+    const DRAWN = ['glow', 'fader', 'line'];
+    const SAMPLE = ['A product that looks right is only the first tier. Under it sit the ones that make it work.',
+      'Scroll here to see how the bar feels next to real text, in the dark and in the light.',
+      'The bar should tell you where you are without asking you to look at it.',
+      'Drag it, click its track, or use the wheel. Each one should do what you expect.',
+      'Then try it on the whole page, where the bar is taller and the steps are longer.',
+      'That is the end of this card.'];
+
+    // A bar of our own for a scroller. Returns what takes it away again.
+    function drawBar(kind, scroller, host) {
+      const page = scroller === document.documentElement;
+      const target = page ? window : scroller;
+      const bar = document.createElement('div');
+      bar.className = 'bar bar--' + kind;
+      bar.setAttribute('aria-hidden', 'true');
+      host.append(bar);
+
+      let thumb, rest, drawn, idle;
+      if (kind === 'line') {
+        bar.innerHTML = '<svg><path class="rest"/><path class="drawn"/></svg>';
+        rest = bar.querySelector('.rest');
+        drawn = bar.querySelector('.drawn');
+      } else {
+        thumb = document.createElement('div');
+        thumb.className = 'bar__thumb';
+        bar.append(thumb);
+      }
+
+      const range = function () { return Math.max(1, scroller.scrollHeight - scroller.clientHeight); };
+      const size = function () { return kind === 'fader' ? 36 : kind === 'line' ? 0 : Math.max(40, bar.clientHeight * scroller.clientHeight / scroller.scrollHeight); };
+
+      // the pen's wobble: two slow waves that never quite line up
+      function pen(length) {
+        let d = '';
+        for (let y = 0; y <= length; y += 6) d += (d ? 'L' : 'M') + (10 + 2 * Math.sin(y / 47) + 1.2 * Math.sin(y / 19 + 1)).toFixed(2) + ' ' + y;
+        return d;
+      }
+
+      function update() {
+        const at = Math.min(1, Math.max(0, scroller.scrollTop / range()));
+        if (kind === 'line') {
+          drawn.setAttribute('d', pen(Math.max(6, at * bar.clientHeight)));
+        } else {
+          thumb.style.height = size() + 'px';
+          thumb.style.transform = 'translateY(' + at * (bar.clientHeight - size()) + 'px)';
+        }
+      }
+
+      function layout() {
+        if (rest) rest.setAttribute('d', pen(bar.clientHeight));
+        update();
+      }
+
+      function onScroll() {
+        update();
+        bar.classList.add('is-moving');
+        clearTimeout(idle);
+        idle = setTimeout(function () { bar.classList.remove('is-moving'); }, 500);
+      }
+
+      // Drag from the thumb; anywhere else on the bar jumps there first
+      let grab = null;
+      function moveTo(y) {
+        const top = (y - bar.getBoundingClientRect().top - grab) / Math.max(1, bar.clientHeight - size()) * range();
+        scroller.scrollTo({ top: top, behavior: 'instant' });
+      }
+      bar.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        bar.setPointerCapture(e.pointerId);
+        const box = thumb && thumb.getBoundingClientRect();
+        grab = box && e.clientY >= box.top && e.clientY <= box.bottom ? e.clientY - box.top : size() / 2;
+        moveTo(e.clientY);
+      });
+      bar.addEventListener('pointermove', function (e) { if (grab !== null) moveTo(e.clientY); });
+      ['pointerup', 'pointercancel'].forEach(function (type) { bar.addEventListener(type, function () { grab = null; }); });
+
+      target.addEventListener('scroll', onScroll, { passive: true });
+      const watch = new ResizeObserver(layout);
+      watch.observe(bar);
+      watch.observe(page ? document.body : scroller);
+      layout();
+      return function () {
+        target.removeEventListener('scroll', onScroll);
+        watch.disconnect();
+        clearTimeout(idle);
+        bar.remove();
+      };
+    }
+
+    let removePageBar = null;
+    function useOnPage(kind) {
+      if (removePageBar) removePageBar();
+      document.documentElement.dataset.bar = kind;
+      removePageBar = DRAWN.includes(kind) ? drawBar(kind, document.documentElement, document.body) : null;
+      document.querySelectorAll('.use').forEach(function (b) {
+        const on = b.dataset.kind === kind;
+        b.setAttribute('aria-pressed', on);
+        b.textContent = on ? 'On this page now' : 'Use on this page';
+      });
+    }
+
+    OPTIONS.forEach(function (o) {
+      const el = document.createElement('div');
+      el.innerHTML = '<h2>' + o[1] + '</h2><p class="about">' + o[2] + '</p>' +
+        '<div class="panel" data-bar="' + o[0] + '"><div class="panel__scroll" data-lenis-prevent tabindex="0" aria-label="' + o[1] + ' sample">' +
+        SAMPLE.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' +
+        '<button type="button" class="use" data-kind="' + o[0] + '"></button>';
+      document.getElementById('bars').append(el);
+      const panel = el.querySelector('.panel');
+      if (DRAWN.includes(o[0])) drawBar(o[0], panel.firstElementChild, panel);
+      el.querySelector('.use').addEventListener('click', function () { useOnPage(o[0]); });
+    });
+    useOnPage('now');
+  </script>
+</body>
+
+</html>

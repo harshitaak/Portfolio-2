@@ -1,0 +1,373 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <base href="../../">
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <!-- Google Analytics (GA4) -->
+  
+  
+
+  <title>Harshit Taak | Digital Tools Designer</title>
+  <meta name="description" content="A product designer building humane digital tools. Case studies across apps, data platforms, design research, and furniture design.">
+  <meta name="keywords" content="Harshit Taak, Digital Tools Designer, Product Designer, Musician, Architect, Industrial Designer, Digital Tools">
+  <link rel="canonical" href="https://www.harshitaak.com/">
+
+  <!-- Open Graph / social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.harshitaak.com/">
+  <meta property="og:site_name" content="Harshit Taak">
+  <meta property="og:title" content="Harshit Taak | Digital Tools Designer">
+  <meta property="og:description" content="A product designer building humane digital tools. Case studies across apps, data platforms, design research, and furniture design.">
+  <meta property="og:image" content="https://www.harshitaak.com/assets/img/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Harshit Taak | Digital Tools Designer">
+  <meta name="twitter:description" content="A product designer building humane digital tools. Case studies across apps, data platforms, design research, and furniture design.">
+  <meta name="twitter:image" content="https://www.harshitaak.com/assets/img/social.jpg">
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Harshit Taak",
+    "url": "https://www.harshitaak.com/",
+    "image": "https://www.harshitaak.com/assets/img/social.jpg",
+    "jobTitle": "Lead Product Designer",
+    "worksFor": { "@type": "Organization", "name": "Arcesium" },
+    "alumniOf": [
+      { "@type": "CollegeOrUniversity", "name": "National Institute of Design, Ahmedabad" },
+      { "@type": "CollegeOrUniversity", "name": "University School of Architecture and Planning, New Delhi" }
+    ],
+    "sameAs": [
+      "https://www.linkedin.com/in/harshitaak/",
+      "https://www.instagram.com/harshittaak/"
+    ]
+  }
+  </script>
+
+  <!-- Favicons -->
+  <link href="assets/img/favicon.png" rel="icon" sizes="32x32">
+  <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180">
+
+  <!-- Vendor CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+
+  <!-- Font CSS (load before main styles) -->
+  <link href="assets/css/satoshi.css" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <script src="assets/js/theme-init.js"></script>
+  <!-- GSAP (DrawSVGPlugin is paid; main.js uses stroke-dashoffset fallback if unavailable) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <!-- SplitText (free since GSAP 3.13) — hero headline word reveal, index only -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script>if (window.SplitText && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('hero-split');</script>
+  <!-- Handwriting for the note under Arcesium: only the letters it uses -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
+  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="_design_work/hero/line.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.css">
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+
+</head>
+
+<body class="index-page" style="position: relative;">
+  <div class="cursor"></div>
+  <!-- <div class="dots-bg"></div> -->
+
+  <header id="header" class="header d-flex align-items-center">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+      <a href="index.html" class="logo d-flex align-items-center">
+        <svg class="logo-svg" width="32" height="32" viewBox="0 0 32 32" fill="none"
+          xmlns="http://www.w3.org/2000/svg" aria-label="Harshit Taak Logo">
+          <path d="M12 5L8 9V31L4 27V5L8 1L12 5Z" fill="currentColor" />
+          <path d="M24 31L20 27V22L24 18V31Z" fill="currentColor" />
+          <path d="M28 5L24 9V18H16H8L12 14H20V5L24 1L28 5Z" fill="currentColor" />
+        </svg>
+        <div class="sitename">Harshit Taak</div>
+      </a>
+
+      <div class="navbar-right d-flex align-items-center">
+        <nav id="navmenu" class="navmenu">
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="philosophy.html">Philosophy</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li class="nav-sound d-md-none">
+              <button class="sound-toggle" type="button" data-sound-toggle title="Toggles sound" aria-pressed="false">
+                Sound
+                <i data-lucide="volume-2" class="sound-toggle__on"></i>
+                <i data-lucide="volume-x" class="sound-toggle__off"></i>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <i class="mobile-nav-toggle d-md-none" data-lucide="menu" aria-label="Open menu"></i>
+
+        <div class="header-tools d-flex">
+          <!-- Sound toggle -->
+          <button class="theme-toggle sound-toggle d-none d-md-flex" type="button" data-sound-toggle title="Toggles sound" aria-label="Sound" aria-pressed="false">
+            <i data-lucide="volume-2" class="sound-toggle__on"></i>
+            <i data-lucide="volume-x" class="sound-toggle__off"></i>
+          </button>
+
+          <!-- Theme toggle -->
+          <button class="theme-toggle d-flex" id="theme-toggle" title="Toggles light & dark" aria-label="auto"
+            aria-live="polite">
+            <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+              <mask class="moon" id="moon-mask">
+                <rect x="0" y="0" width="100%" height="100%" fill="white" />
+                <circle cx="24" cy="10" r="6" fill="black" />
+              </mask>
+              <circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)" />
+              <g class="sun-beams">
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </g>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
+
+      <div class="container" data-aos-delay="0">
+        <div class="row align-items-center">
+          <div class="col-lg-6 col-md-12 text-start" draw-line="">
+            <h1>I design <span class="heading-underline"><a href="philosophy.html" style="color: inherit;">Digital Tools</a><span class="heading-underline__line line-tool" aria-hidden="true">
+              <svg viewBox="0 0 310 40" fill="none"><path class="line-tool__line"/><path class="line-tool__grab"/><g class="line-tool__points"></g></svg>
+              <span class="line-tool__hint"><svg viewBox="0 0 44 48" fill="none"><path d="M41 42C24 45 9 34 12 7"/><path d="M4 15C7 12 10 9 12.5 5C15 9 18 12 22 14"/></svg><b>bend me</b></span></span></span></h1>
+                  <p class="hero-belief" data-aos="fade-up" data-aos-delay="900">The kind that take time to learn, and decades to outgrow.</p>
+
+
+                <div class="hero-actions" data-aos="fade-up" data-aos-delay="1100">
+                  <a href="philosophy.html" class="btn-fly btn-fly--plane">
+                    <span class="btn-fly-icon"><i data-lucide="hammer"></i></span>
+                    <span class="btn-fly-label">Digital tools?</span>
+                  </a>
+                  <a id="hero-book-meeting" href="https://cal.com/harshit-taak-3dds6u/30min" target="_blank" rel="noopener" class="btn-fly btn-fly--outline"
+                     data-cal-link="harshit-taak-3dds6u/30min"
+                     data-cal-namespace="30min"
+                     data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'>
+                    <span class="btn-fly-icon"><i data-lucide="calendar"></i></span>
+                    <span class="btn-fly-label">Let's meet</span>
+                  </a>
+                </div>
+          </div>
+
+          <div class="col-lg-6 hero-image" data-aos="fade-left" data-aos-delay="000">
+            <div class="image-container">
+              <img src="assets/img/Hero/2.1.png" alt="Portfolio Hero" class="img-fluid hero-main-image">
+              <div class="image-overlay"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <p class="credential autoShow">Product Design Lead at <span class="credential__spot"><span class="credential__company">Arcesium</span><span class="credential__hint" aria-hidden="true" hidden><svg viewBox="0 0 44 48" fill="none"><path d="M41 42C24 45 9 34 12 7"/><path d="M4 15C7 12 10 9 12.5 5C15 9 18 12 22 14"/></svg><span class="credential__note">interact with me</span></span></span></p>
+    </div>
+
+    <!-- Testimonials Section (animated by initVoices in main.js) -->
+    <section id="testimonials" class="testimonials section">
+
+      <div class="container">
+        <h2 class="voices__title autoShow">Working with me</h2>
+        <div class="voices">
+          <div class="voices__slot autoShow" style="--slot:0">
+            <figure class="voice">
+              <figcaption class="voice__by">
+                <img src="assets/img/person/layesh.jpg" class="voice__img" alt="" loading="lazy">
+                <span>
+                  <a href="https://www.linkedin.com/in/layesh-pallath-167a1511/" target="_blank" rel="noopener noreferrer" title="View Layesh on LinkedIn" class="voice__name">Layesh Pallath<i data-lucide="external-link" aria-hidden="true"></i></a>
+                  <span class="voice__role">Vice President, Arcesium</span>
+                </span>
+              </figcaption>
+              <blockquote class="voice__quote">Years of experience made me think I had all the answers. Harshit's questions proved otherwise. <em>I was solving the wrong problem entirely.</em> That's the difference between taking a brief and questioning if it's worth doing.</blockquote>
+            </figure>
+          </div>
+          <div class="voices__slot autoShow" style="--slot:1">
+            <figure class="voice">
+              <figcaption class="voice__by">
+                <img src="assets/img/person/sandeep.jpg" class="voice__img" alt="" loading="lazy">
+                <span>
+                  <a href="https://www.linkedin.com/in/sandeepnandi87/" target="_blank" rel="noopener noreferrer" title="View Sandeep on LinkedIn" class="voice__name">Sandeep Nandi<i data-lucide="external-link" aria-hidden="true"></i></a>
+                  <span class="voice__role">Design Manager, Innovaccer</span>
+                </span>
+              </figcaption>
+              <blockquote class="voice__quote">Harshit's cohesiveness of thought amazes me. His ability to <em>bring timeless design laws in complex business problems</em> is truly remarkable. Would love to work with you again.</blockquote>
+            </figure>
+          </div>
+          <div class="voices__slot autoShow" style="--slot:2">
+            <figure class="voice">
+              <figcaption class="voice__by">
+                <img src="assets/img/person/janmajay.jpg" class="voice__img" alt="" loading="lazy">
+                <span>
+                  <a href="https://www.linkedin.com/in/janamajay-sahu-9768a0124/" target="_blank" rel="noopener noreferrer" title="View Janmajay on LinkedIn" class="voice__name">Janmajay Sahu<i data-lucide="external-link" aria-hidden="true"></i></a>
+                  <span class="voice__role">Senior Software Engineer, Baker Hughes</span>
+                </span>
+              </figcaption>
+              <blockquote class="voice__quote">Harshit is <em>the kind of designer developers enjoy working with</em>: thoughtful, structured, and focused on solving the actual problem rather than just making things look good. Would happily collaborate again.</blockquote>
+            </figure>
+          </div>
+          <div class="voices__slot autoShow" style="--slot:3">
+            <figure class="voice">
+              <figcaption class="voice__by">
+                <img src="assets/img/person/uday.jpg" class="voice__img" alt="" loading="lazy">
+                <span>
+                  <a href="https://www.linkedin.com/in/caudayshanker/" target="_blank" rel="noopener noreferrer" title="View Uday on LinkedIn" class="voice__name">Uday Shanker<i data-lucide="external-link" aria-hidden="true"></i></a>
+                  <span class="voice__role">Senior Vice President, Arcesium</span>
+                </span>
+              </figcaption>
+              <blockquote class="voice__quote">Harshit <em>sees things differently in design</em>, and that always adds fresh energy and food for thought. What I appreciate even more is your fearless honesty and your constant hunger to learn, grow, and push yourself to do better every single day.</blockquote>
+            </figure>
+          </div>
+        </div>
+        <div class="voices__more autoShow">
+          <a href="about.html" class="btn-fly btn-fly--outline btn-fly--icon-right">
+            <span class="btn-fly-label">More about me</span>
+            <span class="btn-fly-icon"><i data-lucide="arrow-right"></i></span>
+          </a>
+        </div>
+      </div>
+
+    </section><!-- /Testimonials Section -->
+  </main>
+
+  <footer id="footer" class="footer minimal-footer">
+    <div class="container py-3">
+      <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <div class="social-links d-flex align-items-center gap-3">
+          <a href="https://www.linkedin.com/in/harshitaak/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="https://www.instagram.com/harshittaak/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <!-- <a href="https://behance.net/" aria-label="Behance"><i class="bi bi-behance"></i></a> -->
+        </div>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=harshit.ea@gmail.com&amp;su=Portfolio%20Contact" target="_blank" rel="noopener"
+          class="btn-fly">
+          <span class="btn-fly-icon"><i data-lucide="mail"></i></span>
+          <span class="btn-fly-label">Let's Talk</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i data-lucide="chevron-up"></i></a>
+
+  <!-- Floating Dark Mode Toggle -->
+  <div class="floating-tools d-flex">
+    <button class="floating-theme-toggle sound-toggle d-flex align-items-center justify-content-center" type="button" data-sound-toggle title="Toggles sound" aria-label="Sound" aria-pressed="false">
+      <i data-lucide="volume-2" class="sound-toggle__on"></i>
+      <i data-lucide="volume-x" class="sound-toggle__off"></i>
+    </button>
+
+    <button id="floating-theme-toggle" class="floating-theme-toggle d-flex align-items-center justify-content-center"
+      title="Toggle dark mode" aria-label="Toggle dark mode">
+      <svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24">
+        <mask class="moon" id="floating-moon-mask">
+          <rect x="0" y="0" width="100%" height="100%" fill="white" />
+          <circle cx="24" cy="10" r="6" fill="black" />
+        </mask>
+        <circle class="sun" cx="12" cy="12" r="6" mask="url(#floating-moon-mask)" />
+        <g class="sun-beams">
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </g>
+      </svg>
+    </button>
+  </div>
+
+
+  <!-- Vendor JS Files -->
+  <script src="assets/vendor/aos/aos.js"></script>
+
+  <!-- Main JS File -->
+  <script src="assets/js/main.js"></script>
+  <script src="_design_work/hero/line.js"></script>
+  <script src="assets/js/sound.js"></script>
+  <script src="assets/js/arcesium.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@1.31.0"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+
+  <!-- Cal element-click embed code begins -->
+  <script type="text/javascript">
+    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", "30min", { origin: "https://app.cal.com" });
+    Cal.config = Cal.config || {};
+    Cal.config.forwardQueryParams = true;
+
+    Cal.ns["30min"]("ui", { "hideEventTypeDetails": false, "layout": "month_view" });
+  </script>
+
+  <script>
+    // Keep the Cal popup in step with the site theme (.light-mode on <html>, dark otherwise),
+    // and stop the fallback href from navigating once Cal is available to handle the click.
+    (function () {
+      var cta = document.getElementById('hero-book-meeting');
+      if (!cta) return;
+
+      function currentTheme() {
+        return document.documentElement.classList.contains('light-mode') ? 'light' : 'dark';
+      }
+
+      function syncTheme() {
+        var theme = currentTheme();
+        // Cal reads data-cal-config at click time, so the attribute is the authoritative source.
+        var config = { layout: 'month_view', useSlotsViewOnSmallScreen: 'true', theme: theme };
+        cta.setAttribute('data-cal-config', JSON.stringify(config));
+        if (window.Cal && window.Cal.ns && window.Cal.ns['30min']) {
+          window.Cal.ns['30min']('ui', { theme: theme });
+        }
+      }
+
+      syncTheme();
+      new MutationObserver(syncTheme).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+
+      // Cal opens the popup itself; without this the href would also open a new tab.
+      // If Cal never loads, the click falls through and the href still works.
+      cta.addEventListener('click', function (e) {
+        if (window.Cal) e.preventDefault();
+      });
+    })();
+  </script>
+  <!-- Cal element-click embed code ends -->
+
+</body>
+
+</html>

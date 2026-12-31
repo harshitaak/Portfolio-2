@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sound switch-on options</title>
+  <script src="../../assets/js/theme-init.js"></script>
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
+    iframe { flex: 1; width: 100%; border: 0; }
+    .options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-top: 1px solid color-mix(in srgb, var(--ink), transparent 85%); }
+    .options button { padding: 8px 16px; border: 1px solid color-mix(in srgb, var(--ink), transparent 80%); border-radius: 12px; background: none; color: var(--ink); font: var(--text-caption-font); cursor: pointer; }
+    .options button[aria-pressed="true"] { border-color: var(--color); color: var(--color); }
+    .options button:disabled { opacity: 0.4; }
+  </style>
+</head>
+<body>
+  <iframe title="Your homepage"></iframe>
+  <div class="options"></div>
+  <script src="switch-on.js"></script>
+  <script>
+    const frame = document.querySelector('iframe'), bar = document.querySelector('.options');
+    let chosen = 0, ready = false, running = null;
+
+    function play(from) {
+      const W = frame.contentWindow;
+      if (!from) from = [...W.document.querySelectorAll('[data-sound-toggle], .mobile-nav-toggle')].find((b) => b.getBoundingClientRect().width);
+      const r = from.getBoundingClientRect();
+      if (running) running.box.remove();
+      const now = running = OPTIONS[chosen].run(W, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      setTimeout(() => now.box.remove(), now.time);
+    }
+
+    OPTIONS.forEach((option, i) => {
+      const b = document.createElement('button');
+      b.textContent = (i + 1) + '. ' + option.name;
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.disabled = true;
+      b.onclick = () => {
+        chosen = i;
+        bar.querySelectorAll('[aria-pressed]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        const W = frame.contentWindow;
+        // off to on is what is being tried, so the first press goes through the real button
+        if (W.uiSound.isOn()) { W.uiSound.play('press'); setTimeout(() => W.uiSound.play('release'), 70); play(); } else W.document.querySelector('.header-tools [data-sound-toggle]').click();
+      };
+      bar.append(b);
+    });
+    const theme = document.createElement('button');
+    theme.textContent = 'Light / dark';
+    theme.onclick = () => frame.contentWindow.document.querySelector('#theme-toggle').click();
+    bar.append(theme);
+
+    // The real homepage, without analytics, and with its own memory of the sound
+    // setting so that trying things here changes nothing on the site
+    fetch('/index.html').then((r) => r.text()).then((html) => {
+      html = html.replace(/<script[^>]*googletagmanager[^>]*><\/script>/g, '').replace('<head>', `<head><base href="${location.origin}/"><script>
+        (function () { const get = Storage.prototype.getItem, set = Storage.prototype.setItem; let mine = null;
+          Storage.prototype.getItem = function (k) { return k === 'sound-preference' ? mine : get.call(this, k); };
+          Storage.prototype.setItem = function (k, v) { if (k === 'sound-preference') mine = v; else set.call(this, k, v); }; })();
+      <\/script>`);
+      frame.onload = () => {
+        const W = frame.contentWindow, D = W.document;
+        D.addEventListener('click', (e) => {
+          if (e.target.closest('a[href]')) e.preventDefault();
+          const b = e.target.closest('[data-sound-toggle]');
+          if (b && W.uiSound.isOn()) play(b.getBoundingClientRect().width ? b : null);
+        });
+        bar.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+        ready = true;
+      };
+      frame.srcdoc = html;
+    });
+  </script>
+</body>
+</html>

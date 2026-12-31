@@ -1,0 +1,40 @@
+/* Draft: the home hero as a design file, on the site's own tokens and classes */
+body { margin: 0; cursor: auto; background: var(--paper); color: var(--ink); }
+.hero { min-height: 100vh; }
+.used { margin: 0; }
+.heading-underline__line { color: var(--color); }
+.heading-underline__line svg { width: 100%; height: 100%; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.theme { position: fixed; z-index: 9; top: 16px; right: 16px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--elevation-2), var(--card-edge); }
+.theme svg { width: 18px; }
+
+.file { position: relative; width: min(100%, 580px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+/* --k is how far the photo is stretched: the lines and tags on it undo it to keep their size */
+.photo { --k: 1; grid-area: 1 / 1; position: relative; aspect-ratio: 1; scale: var(--k); }
+.photo img { display: block; width: 100%; user-select: none; }
+
+.pick { position: absolute; left: 50%; top: 50%; right: 50%; bottom: 50%; border: calc(1.5px / var(--k)) solid var(--color); transition: left 0.5s var(--ease-smooth), top 0.5s var(--ease-smooth), right 0.5s var(--ease-smooth), bottom 0.5s var(--ease-smooth); }
+.pick em, .pick strong { position: absolute; scale: calc(1 / var(--k)); font: var(--text-caption-font); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.pick em { bottom: calc(100% + 6px / var(--k)); left: 0; transform-origin: 0 100%; padding: 0 6px; border-radius: 4px; background: var(--paper); color: var(--color); }
+.pick strong { top: calc(100% + 10px / var(--k)); left: 50%; translate: -50% 0; transform-origin: 50% 0; padding: 1px 8px; border-radius: 4px; background: var(--color); color: var(--paper); font-variant-numeric: tabular-nums; }
+.pick s { position: absolute; width: 10px; height: 10px; scale: calc(1 / var(--k)); background: var(--paper); border: 1.5px solid var(--color); touch-action: none; }
+.pick s::after { content: ""; position: absolute; inset: -14px; } /* easier to grab */
+.pick s:nth-of-type(1) { top: -6px; left: -6px; cursor: nwse-resize; }
+.pick s:nth-of-type(2) { top: -6px; right: -6px; cursor: nesw-resize; }
+.pick s:nth-of-type(3) { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.pick s:nth-of-type(4) { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+.layers { grid-area: 1 / 2; align-self: start; z-index: 2; margin: 24px 0 0 -48px; padding: 6px; list-style: none; border-radius: 12px; background: var(--paper); box-shadow: var(--elevation-3), var(--card-edge); }
+.layers button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: var(--text-caption-font); font-size: 14px; white-space: nowrap; }
+.layers svg { width: 18px; height: 18px; color: var(--color); flex: none; }
+.layers [aria-pressed="true"] { background: color-mix(in srgb, var(--color), transparent 80%); }
+.layers button:focus-visible { outline: 2px solid var(--color); outline-offset: -2px; }
+
+@media (max-width: 991px) {
+  .hero { padding: 88px 0 48px; }
+  .hero .container { --bs-gutter-x: 48px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .file { display: block; width: min(100%, 460px); }
+  .layers { display: grid; grid-template-columns: 1fr 1fr; margin: 48px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pick { transition: none; } }

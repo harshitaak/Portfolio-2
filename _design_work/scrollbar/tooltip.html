@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="robots" content="noindex">
+  <title>Scroll bar tooltip</title>
+  <link href="../../assets/css/satoshi.css" rel="stylesheet">
+  <link href="../../assets/css/main.css" rel="stylesheet">
+  <style>
+    body { margin: 0; }
+    .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); min-height: 100vh; }
+    .side { background: var(--paper); color: var(--ink); padding: 48px 32px; }
+    .side h2 { font: var(--text-subtitle-font); color: var(--ink); margin: 0 0 24px; }
+    .row { display: flex; align-items: center; gap: 14px; height: 150px; }
+    .row > div { flex: 1; }
+    .row h3 { font: var(--text-body-font); color: var(--ink); margin: 0; }
+    .row p { font: var(--text-caption-font); color: var(--ink); margin: 4px 0 0; }
+    .tip { padding: 6px 14px; border-radius: 99px; font: var(--text-caption-font); white-space: nowrap; }
+    .pill { width: 11px; height: 120px; border-radius: 99px; background: var(--color); box-shadow: 0 0 8px color-mix(in oklch, var(--color) 80%, transparent), 0 0 24px color-mix(in oklch, var(--color) 50%, transparent); }
+  </style>
+</head>
+
+<body>
+  <main class="sides">
+    <section class="side ">
+      <h2>Dark mode</h2>
+      <div class="row">
+        <div><h3>Light</h3><p>What you saw first</p></div>
+        <span class="tip" style="background: var(--ink); color: var(--paper); box-shadow: var(--elevation-2);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+      <div class="row">
+        <div><h3>Card</h3><p>Same as your cards. On the site now</p></div>
+        <span class="tip" style="background: var(--paper); color: var(--ink); box-shadow: var(--elevation-2), var(--card-edge);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+      <div class="row">
+        <div><h3>Raised</h3><p>A step off the page. Needs a new color</p></div>
+        <span class="tip" style="background: color-mix(in oklch, var(--ink) 12%, var(--paper)); color: var(--ink); box-shadow: var(--elevation-2), var(--card-edge);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+      <div class="row">
+        <div><h3>Blue</h3><p>Same as your buttons and the lit pill</p></div>
+        <span class="tip" style="background: var(--color); color: var(--paper); box-shadow: var(--elevation-2);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+    </section>
+    <section class="side light-mode">
+      <h2>Light mode</h2>
+      <div class="row">
+        <div><h3>Light</h3><p>What you saw first</p></div>
+        <span class="tip" style="background: var(--ink); color: var(--paper); box-shadow: var(--elevation-2);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+      <div class="row">
+        <div><h3>Card</h3><p>Same as your cards. On the site now</p></div>
+        <span class="tip" style="background: var(--paper); color: var(--ink); box-shadow: var(--elevation-2), var(--card-edge);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+      <div class="row">
+        <div><h3>Raised</h3><p>A step off the page. Needs a new color</p></div>
+        <span class="tip" style="background: color-mix(in oklch, var(--ink) 12%, var(--paper)); color: var(--ink); box-shadow: var(--elevation-2), var(--card-edge);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+      <div class="row">
+        <div><h3>Blue</h3><p>Same as your buttons and the lit pill</p></div>
+        <span class="tip" style="background: var(--color); color: var(--paper); box-shadow: var(--elevation-2);">Tiers of Digital Product</span>
+        <span class="pill"></span>
+      </div>
+    </section>
+  </main>
+</body>
+
+</html>

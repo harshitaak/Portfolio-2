@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project card hover options</title>
+<!--
+  Loads the real projects.html, minus analytics, and lays the options below over it.
+  Serve the repo root and open /_design_work/cards/options.html
+  Bar at the bottom, or keys 0 to 4. ?option=2 opens on one.
+-->
+</head>
+<body>
+
+<template id="styles">
+<style>
+  /* ---------- shared by 1 to 4: undo the site's own version (1, Slip, is what the site uses now) ---------- */
+  .opt .portfolio .portfolio-content .portfolio-info { display: block; inset: 0; padding: 0; background: none; box-shadow: none; transform: none; }
+  .opt .portfolio .portfolio-content .portfolio-info h4 {
+    display: block; margin: 0; padding: 0; border-radius: 0; background: none;
+    color: color-mix(in srgb, var(--ink), transparent 35%);
+    font: 400 14px/1.4 "Satoshi-Regular", var(--default-font);
+  }
+  .opt .portfolio .portfolio-content .portfolio-info p {
+    position: static; margin: 0; text-align: left; color: var(--ink);
+    font: 500 16px/1.35 "Satoshi-Medium", var(--default-font);
+    text-wrap: pretty;
+  }
+  .opt .card-arrow { display: none; flex-shrink: 0; width: 20px; height: 20px; color: var(--color); }
+
+  /* ---------- 1. Slip: a small paper card rises over the foot of the cover ---------- */
+  .opt-1 .portfolio .portfolio-content .portfolio-info {
+    inset: auto 8px 8px; display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center;
+    padding: 12px 16px; border-radius: 8px; background: var(--paper);
+    box-shadow: var(--elevation-2), var(--card-edge);
+    opacity: 1; transform: translateY(calc(100% + 16px));
+    transition: transform 0.4s var(--ease-snap);
+  }
+  .opt-1 .portfolio .portfolio-info h4, .opt-1 .portfolio .portfolio-info p { grid-column: 1; }
+  .opt-1 .card-arrow { display: block; grid-area: 1 / 2 / span 2; }
+  .opt-1 .portfolio .portfolio-link:is(:hover, :focus-visible) .portfolio-content .portfolio-info { transform: none; }
+
+  /* ---------- 2. Print: the cover steps back into a paper mount, words underneath ---------- */
+  .opt-2 .portfolio .portfolio-content { background: var(--paper); }
+  .opt-2 .portfolio .portfolio-content img { transform-origin: 50% 0; transition: transform 0.45s var(--ease-snap), border-radius 0.45s var(--ease-snap); }
+  .opt-2 .portfolio .portfolio-content .portfolio-info {
+    opacity: 0; inset: auto 16px 0; height: 31%; display: flex; flex-direction: column; justify-content: center;
+    transform: translateY(12px); transition: opacity 0.25s var(--ease-smooth), transform 0.45s var(--ease-snap);
+  }
+  .opt-2 .portfolio .portfolio-content .portfolio-info :is(h4, p) { text-align: center; }
+  .opt-2 .portfolio .portfolio-content .portfolio-info p { font-size: 15px; text-wrap: balance; }
+  .opt-2 .portfolio .portfolio-link:is(:hover, :focus-visible) .portfolio-content img { transform: translateY(5%) scale(0.64); border-radius: 12px; }
+  .opt-2 .portfolio .portfolio-link:is(:hover, :focus-visible) .portfolio-content .portfolio-info { opacity: 1; transform: none; }
+
+  /* ---------- 3. Words: the cover fades into the paper and the description takes over ---------- */
+  .opt-3 .portfolio .portfolio-content { background: var(--paper); }
+  .opt-3 .portfolio .portfolio-content img { transition: opacity 0.35s var(--ease-smooth), filter 0.35s var(--ease-smooth); }
+  .opt-3 .portfolio .portfolio-content .portfolio-info {
+    opacity: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
+    transition: opacity 0.35s var(--ease-smooth);
+  }
+  .opt-3 .portfolio .portfolio-content .portfolio-info p { max-width: 90%; font: var(--text-title-font); text-wrap: balance; }
+  .opt-3 .card-arrow { display: block; position: absolute; top: 20px; right: 20px; }
+  .opt-3 .portfolio .portfolio-link:is(:hover, :focus-visible) .portfolio-content img { opacity: 0.12; filter: blur(6px); transform: scale(1.1); } /* the blur's soft rim stays outside the card */
+  .opt-3 .portfolio .portfolio-link:is(:hover, :focus-visible) .portfolio-content .portfolio-info { opacity: 1; }
+
+  /* ---------- 4. Caption: words always sit under the cover, hover draws the line ---------- */
+  .opt-4 .portfolio .portfolio-content { overflow: visible; border-radius: 16px; box-shadow: none !important; }
+  .opt-4 .portfolio .portfolio-link:hover .portfolio-content { transform: none; }
+  .opt-4 .portfolio .portfolio-content img { border-radius: 16px; box-shadow: var(--elevation-1); transition: transform 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth); }
+  .opt-4 .portfolio .portfolio-content .portfolio-info { position: static; opacity: 1; padding: 14px 4px 0; }
+  .opt-4 .portfolio .portfolio-content .portfolio-info p {
+    display: inline; padding-bottom: 3px;
+    background: linear-gradient(var(--color), var(--color)) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 0.45s var(--ease-snap);
+  }
+  .opt-4 .portfolio .portfolio-link:is(:hover, :focus-visible) .portfolio-content img { transform: translateY(-4px); box-shadow: var(--elevation-2); }
+  .opt-4 .portfolio .portfolio-link:hover .portfolio-content.is-charged img {
+    box-shadow: var(--elevation-2), var(--glow-x, 0) var(--glow-y, 0) 28px color-mix(in oklch, var(--color) 45%, transparent);
+  }
+  .opt-4 .portfolio .portfolio-link:is(:hover, :focus-visible) .portfolio-content .portfolio-info p { background-size: 100% 1.5px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .opt .portfolio .portfolio-content :is(img, .portfolio-info, p) { transition: none !important; }
+  }
+
+  /* ---------- the switcher ---------- */
+  .option-bar {
+    position: fixed; z-index: var(--z-nav); left: 50%; bottom: 20px; translate: -50% 0;
+    display: flex; padding: 4px; border-radius: 45px; background: var(--paper);
+    box-shadow: var(--elevation-3), var(--card-edge);
+  }
+  .option-bar button {
+    padding: 10px 16px; border: 0; border-radius: 45px; background: none; white-space: nowrap;
+    color: color-mix(in srgb, var(--ink), transparent 25%);
+    font: 500 14px/1.4 "Satoshi-Medium", var(--default-font);
+  }
+  .option-bar button[aria-pressed="true"] {
+    color: var(--ink); background: color-mix(in srgb, var(--color), transparent 90%);
+    box-shadow: inset 0 0 0 1.5px var(--color);
+  }
+  @media (max-width: 519px) { .option-bar button { padding: 10px; font-size: 13px; } }
+</style>
+</template>
+
+<script>
+  // runs inside the assembled page
+  function switcher() {
+    const names = ['On site', '1 Slip', '2 Print', '3 Words', '4 Caption'];
+    const root = document.documentElement;
+    const bar = document.createElement('div');
+    bar.className = 'option-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Card hover option');
+    names.forEach(function (name, n) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = name;
+      b.addEventListener('click', function () { pick(n); });
+      bar.append(b);
+    });
+    document.body.append(bar);
+
+    function pick(n) {
+      names.forEach(function (_, i) {
+        root.classList.toggle('opt-' + i, i === n);
+        bar.children[i].setAttribute('aria-pressed', i === n);
+      });
+      root.classList.toggle('opt', n > 0);
+      history.replaceState(null, '', '/_design_work/cards/options.html?option=' + n);
+      layout();
+    }
+
+    // captions change the height of the cards, so the grid measures them again
+    function layout() {
+      const grid = window.Isotope && Isotope.data(document.querySelector('.isotope-container'));
+      if (grid) grid.arrange({ layoutMode: root.classList.contains('opt-4') ? 'fitRows' : 'masonry' }); // level rows under captions
+    }
+    window.addEventListener('load', function () { setTimeout(layout, 300); });
+
+    window.addEventListener('keydown', function (e) {
+      if (/^[0-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) pick(+e.key);
+    });
+    const asked = new URLSearchParams(location.search).get('option');
+    pick(/^[0-4]$/.test(asked) ? +asked : 1);
+  }
+
+  fetch('/projects.html').then(function (r) { return r.text(); }).then(function (html) {
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    page.querySelectorAll('script').forEach(function (s) {
+      if (/googletagmanager|gtag\(/.test(s.src + s.textContent)) s.remove();
+    });
+    page.head.insertAdjacentHTML('afterbegin', '<base href="/">');
+    page.head.insertAdjacentHTML('beforeend', document.getElementById('styles').innerHTML);
+    page.title = 'Project card hover options';
+    page.querySelectorAll('.portfolio-info').forEach(function (info) {
+      info.querySelector('i').classList.add('card-arrow');
+    });
+    const run = page.createElement('script');
+    run.textContent = '(' + switcher + ')();';
+    page.body.append(run);
+    document.open();
+    document.write('<!DOCTYPE html>' + page.documentElement.outerHTML);
+    document.close();
+  });
+</script>
+</body>
+</html>

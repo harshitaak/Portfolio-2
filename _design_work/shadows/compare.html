@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shadow comparison</title>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<style>
+  /* Mock-up only: "now" reads the live tokens, "proposed" overrides them here. */
+  body { margin: 0; cursor: auto; background: var(--paper); color: var(--ink); font: var(--text-caption-font); }
+  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); }
+  .panel { padding: 40px clamp(20px, 6vw, 88px) 72px; background: var(--paper); color: var(--ink); }
+  .panel h2 { margin: 0 0 28px; font: var(--text-subtitle-font); color: inherit; }
+  .card-demo { padding: 28px; border-radius: 12px; background: var(--paper); box-shadow: var(--shadow), var(--card-edge); transition: box-shadow 0.4s, background-color 0.4s; }
+  .card-demo h3 { margin: 0 0 6px; font: var(--text-title-font); color: inherit; }
+  .card-demo p { margin: 0; }
+  .card-demo[data-level="1"] { --shadow: var(--elevation-1); }
+  .card-demo[data-level="2"] { --shadow: var(--elevation-2); }
+  .card-demo[data-level="3"] { --shadow: var(--elevation-3); }
+  .proposed {
+    --shadow-strength: 13%;
+    --shadow-layer: color-mix(in srgb, var(--shadow-color) var(--shadow-strength), transparent);
+    --elevation-1: 0 1px 1.5px var(--shadow-layer), 0 2px 3px var(--shadow-layer), 0 4px 6px var(--shadow-layer);
+    --elevation-2: 0 1px 1.5px var(--shadow-layer), 0 2px 3px var(--shadow-layer), 0 4px 6px var(--shadow-layer), 0 8px 12px var(--shadow-layer), 0 16px 24px var(--shadow-layer);
+    --elevation-3: 0 1px 1.5px var(--shadow-layer), 0 2px 3px var(--shadow-layer), 0 4px 6px var(--shadow-layer), 0 8px 12px var(--shadow-layer), 0 16px 24px var(--shadow-layer), 0 32px 48px var(--shadow-layer);
+  }
+  .proposed.light-mode { --shadow-strength: 5%; }
+  .proposed:not(.light-mode) .card-demo[data-level="1"] { background: oklch(29% 0 0); }
+  .proposed:not(.light-mode) .card-demo[data-level="2"] { background: oklch(30.5% 0 0); }
+  .proposed:not(.light-mode) .card-demo[data-level="3"] { background: oklch(32% 0 0); }
+  .css-view { background: var(--paper); color: var(--ink); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; padding: 56px 24px; }
+  .css-view .wide { grid-column: 1 / -1; }
+  .css-view h2 { margin: 0 0 16px; font: var(--text-subtitle-font); color: inherit; }
+  .css-view pre { margin: 0; padding: 20px; overflow-x: auto; border: 1px solid color-mix(in srgb, var(--ink), transparent 80%); border-radius: 12px; color: var(--ink); font: 14px/1.6 ui-monospace, Consolas, monospace; }
+  .css-view .add, .css-view .chg { --mark: var(--color-3); display: inline-block; min-width: 100%; padding: 0 8px; margin-left: -8px; background: color-mix(in srgb, var(--mark), transparent 78%); box-shadow: inset 3px 0 0 var(--mark); }
+  .css-view .chg { --mark: var(--color); }
+  .css-view .legend { margin: 0; }
+  .css-view .legend span { min-width: 0; margin: 0 8px 0 0; padding: 4px 12px; }
+  .css-view code { color: inherit; font: inherit; }
+  @media (max-width: 640px) { .css-view, .levels { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel"><h2>Dark, now</h2><div class="levels">
+    <div class="card-demo" data-level="1"><h3>Level 1</h3><p>Resting</p></div>
+    <div class="card-demo" data-level="2"><h3>Level 2</h3><p>Raised</p></div>
+    <div class="card-demo" data-level="3"><h3>Level 3</h3><p>Floating</p></div>
+  </div></section>
+  <section class="panel proposed"><h2>Dark, proposed</h2><div class="levels">
+    <div class="card-demo" data-level="1"><h3>Level 1</h3><p>Resting</p></div>
+    <div class="card-demo" data-level="2"><h3>Level 2</h3><p>Raised</p></div>
+    <div class="card-demo" data-level="3"><h3>Level 3</h3><p>Floating</p></div>
+  </div></section>
+  <section class="panel light-mode"><h2>Light, now</h2><div class="levels">
+    <div class="card-demo" data-level="1"><h3>Level 1</h3><p>Resting</p></div>
+    <div class="card-demo" data-level="2"><h3>Level 2</h3><p>Raised</p></div>
+    <div class="card-demo" data-level="3"><h3>Level 3</h3><p>Floating</p></div>
+  </div></section>
+  <section class="panel light-mode proposed"><h2>Light, proposed</h2><div class="levels">
+    <div class="card-demo" data-level="1"><h3>Level 1</h3><p>Resting</p></div>
+    <div class="card-demo" data-level="2"><h3>Level 2</h3><p>Raised</p></div>
+    <div class="card-demo" data-level="3"><h3>Level 3</h3><p>Floating</p></div>
+  </div></section>
+</main>
+<section class="css-view" id="css-dark">
+  <p class="wide legend"><span class="add">New line</span> <span class="chg">Changed line</span></p>
+  <div><h2>Dark mode CSS, now</h2><pre tabindex="0"><code>:root {
+  --shadow-color: oklch(0% 0 0);
+
+  --elevation-1:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  --elevation-2:
+    0 3px 6px rgba(0, 0, 0, 0.16),
+    0 3px 6px rgba(0, 0, 0, 0.23);
+  --elevation-3:
+    0 10px 20px rgba(0, 0, 0, 0.19),
+    0 6px 6px rgba(0, 0, 0, 0.23);
+}</code></pre></div>
+  <div><h2>Dark mode CSS, proposed</h2><pre tabindex="0"><code>:root {
+  --shadow-color: oklch(0% 0 0);
+<span class="add">  --shadow-strength: 13%;</span>
+<span class="add">  --shadow-layer: color-mix(in srgb,</span>
+<span class="add">    var(--shadow-color) var(--shadow-strength), transparent);</span>
+
+  --elevation-1:
+<span class="chg">    0 1px 1.5px var(--shadow-layer),</span>
+<span class="chg">    0 2px 3px var(--shadow-layer),</span>
+<span class="add">    0 4px 6px var(--shadow-layer);</span>
+  --elevation-2:
+<span class="chg">    0 1px 1.5px var(--shadow-layer),</span>
+<span class="chg">    0 2px 3px var(--shadow-layer),</span>
+<span class="add">    0 4px 6px var(--shadow-layer),</span>
+<span class="add">    0 8px 12px var(--shadow-layer),</span>
+<span class="add">    0 16px 24px var(--shadow-layer);</span>
+  --elevation-3:
+<span class="chg">    0 1px 1.5px var(--shadow-layer),</span>
+<span class="chg">    0 2px 3px var(--shadow-layer),</span>
+<span class="add">    0 4px 6px var(--shadow-layer),</span>
+<span class="add">    0 8px 12px var(--shadow-layer),</span>
+<span class="add">    0 16px 24px var(--shadow-layer),</span>
+<span class="add">    0 32px 48px var(--shadow-layer);</span>
+
+<span class="add">  --surface-1: oklch(29% 0 0);</span>
+<span class="add">  --surface-2: oklch(30.5% 0 0);</span>
+<span class="add">  --surface-3: oklch(32% 0 0);</span>
+}</code></pre></div>
+</section>
+<section class="css-view light-mode" id="css-light">
+  <p class="wide legend"><span class="add">New line</span> <span class="chg">Changed line</span></p>
+  <div><h2>Light mode CSS, now</h2><pre tabindex="0"><code>/* .light-mode sets no elevations.
+   It inherits these from :root */
+:root {
+  --shadow-color: oklch(0% 0 0);
+
+  --elevation-1:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  --elevation-2:
+    0 3px 6px rgba(0, 0, 0, 0.16),
+    0 3px 6px rgba(0, 0, 0, 0.23);
+  --elevation-3:
+    0 10px 20px rgba(0, 0, 0, 0.19),
+    0 6px 6px rgba(0, 0, 0, 0.23);
+}</code></pre></div>
+  <div><h2>Light mode CSS, proposed</h2><pre tabindex="0"><code>.light-mode {
+  --shadow-color: oklch(0% 0 0);
+<span class="add">  --shadow-strength: 5%;</span>
+
+<span class="add">  --surface-1: var(--paper);</span>
+<span class="add">  --surface-2: var(--paper);</span>
+<span class="add">  --surface-3: var(--paper);</span>
+}
+
+/* The three elevations are not repeated:
+   they pick up the new strength */</code></pre></div>
+</section>
+<section class="css-view" id="css-cards">
+  <p class="wide legend"><span class="add">New line</span> <span class="chg">Changed line</span></p>
+  <div class="wide"><h2>Card and lightbox edits, both themes</h2><pre tabindex="0"><code>/* At rest: replaces background: var(--paper) */
+.two-column-grid .grid-item {
+<span class="chg">  background: var(--surface-2);</span>
+}
+.flex-image-grid .main-item {
+<span class="chg">  background: var(--surface-2);</span>
+}
+.flex-image-grid .side-item {
+<span class="chg">  background: var(--surface-2);</span>
+}
+.journey__stop {
+<span class="chg">  background: var(--surface-1);</span>
+}
+.floating-card {
+<span class="chg">  background: var(--surface-1);</span>
+}
+.interests .features-item {
+<span class="chg">  background: var(--surface-1);</span>
+}
+.design-tiers__ring {
+<span class="chg">  background: var(--surface-2);</span>
+}
+.design-tier__text {
+<span class="chg">  background: var(--surface-1);</span>
+}
+.voice {
+<span class="chg">  background: var(--surface-1);</span>
+}
+body.philosophy-page .log-card {
+<span class="chg">  background: var(--surface-2);</span>
+}
+
+/* Lifted: new line in each rule */
+.two-column-grid .grid-item:hover {
+<span class="add">  background: var(--surface-3);</span>
+}
+.flex-image-grid .main-item:hover {
+<span class="add">  background: var(--surface-3);</span>
+}
+.flex-image-grid .side-item:hover {
+<span class="add">  background: var(--surface-3);</span>
+}
+.journey__stop:not(.journey--event):is(.is-focused, :hover) {
+<span class="add">  background: var(--surface-2);</span>
+}
+.floating-card:hover {
+<span class="add">  background: var(--surface-2);</span>
+}
+.interests .features-item:hover {
+<span class="add">  background: var(--surface-2);</span>
+}
+.design-tiers__ring:has(&gt; svg:hover),
+.design-tiers:has(.design-tier[data-tier="1"]:hover) .design-tiers__ring {
+<span class="add">  background: var(--surface-3);</span>
+}
+.voice.is-focused {
+<span class="add">  background: var(--surface-3);</span>
+}
+body.philosophy-page .log-card:hover {
+<span class="add">  background: var(--surface-3);</span>
+}
+
+/* Lightbox: replaces its hardcoded shadow */
+.glightbox-container .gslide-media {
+<span class="chg">  box-shadow: var(--elevation-3);</span>
+}</code></pre></div>
+</section>
+</body>
+</html>

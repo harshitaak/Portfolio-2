@@ -1,0 +1,27 @@
+/* Draft: the underline of the hero is a real pen tool (line.js) */
+.hero .text-start { position: relative; z-index: 2; } /* a line pulled over the photo stays on top */
+.hero .hero-belief { max-width: 18em; }
+.hero .hero-actions { position: relative; z-index: 3; } /* a bent line never covers the buttons */
+
+.line-tool { color: var(--color); z-index: 1; }
+.line-tool > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.line-tool__line { stroke: currentColor; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.line-tool__grab { stroke: transparent; stroke-width: 34; stroke-linecap: round; pointer-events: stroke; cursor: grab; touch-action: none; }
+.is-pulling, .is-pulling * { cursor: grabbing !important; }
+
+.line-tool__points { visibility: hidden; }
+.line-tool__points line { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.line-tool__points rect, .line-tool__points circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.line-tool__points .hit { fill: transparent; stroke: none; pointer-events: all; cursor: grab; touch-action: none; }
+
+/* the same hand as the note under Arcesium */
+.line-tool__hint { position: absolute; top: 85%; left: 84%; rotate: -4deg; color: color-mix(in srgb, var(--ink), transparent 25%); }
+.line-tool__hint svg { display: block; width: 40px; height: 44px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.line-tool__hint b { position: absolute; top: 24px; left: 44px; padding-inline: 2px 6px; font: 500 26px/1.2 "Caveat", cursive; letter-spacing: 0; white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .hero .hero-belief { margin-top: 56px; }
+  .line-tool__hint { left: 72%; }
+  .line-tool__hint svg { scale: -1 1; }
+  .line-tool__hint b { left: auto; right: 44px; }
+}

@@ -1,0 +1,92 @@
+/* Draft only: five stagings of the home hero, on the site's own tokens and classes */
+html { scroll-padding: 0; }
+body { margin: 0; cursor: auto; background: var(--paper); color: var(--ink); }
+.hero { min-height: 100vh; border-bottom: 1px solid color-mix(in srgb, var(--ink), transparent 90%); }
+.hero ul { list-style: none; margin: 0; padding: 0; }
+.hero li { display: flex; align-items: center; gap: 8px; font: var(--text-caption-font); font-size: 14px; }
+.hero li svg { width: 18px; height: 18px; color: var(--color); flex: none; }
+.used { margin: 0; }
+.heading-underline__line svg { width: 100%; height: 100%; }
+.heading-underline__line { color: var(--color); }
+.tag { position: absolute; z-index: 4; top: 24px; left: 24px; font: var(--text-caption-font); font-size: 14px; color: color-mix(in srgb, var(--ink), transparent 40%); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+
+.pick { position: fixed; z-index: 20; top: 16px; right: 16px; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--paper); box-shadow: var(--elevation-2), var(--card-edge); }
+.pick button { min-width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--ink); font: var(--text-caption-font); }
+.pick button.on { background: var(--color); color: var(--paper); }
+.pick svg { width: 18px; }
+
+/* 1. The labels are notes scribbled on the photo */
+#a { padding-bottom: 0; align-items: flex-end; }
+#a .split { align-items: end; }
+#a .split > :first-child { align-self: center; padding-bottom: 80px; }
+.desk { position: relative; aspect-ratio: 1; width: 100%; max-width: 640px; margin-inline: auto; }
+.desk > img { position: absolute; left: 11%; bottom: 0; width: 80%; }
+.n { position: absolute; color: color-mix(in srgb, var(--ink), transparent 15%); }
+.n b { display: block; font: 500 clamp(20px, 2vw, 28px)/1 "Caveat", cursive; white-space: nowrap; }
+.n svg { position: absolute; width: 40px; height: 44px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.n1 { left: 6%; top: 13%; rotate: -5deg; }    .n1 svg { left: 103%; top: 50%; transform: scale(-1, 1) rotate(180deg); }
+.n2 { right: 1%; top: 17%; rotate: 4deg; }    .n2 svg { right: 103%; top: 40%; transform: rotate(180deg) scale(-1, 1); }
+.n3 { left: 0; top: 68%; rotate: -3deg; }     .n3 svg { left: 70%; top: 100%; transform: rotate(90deg); }
+.n4 { right: -4%; top: 60%; rotate: 3deg; }   .n4 svg { right: 72%; top: 110%; transform: rotate(180deg) scale(-1, 1); }
+.n5 { left: 0; top: 42%; rotate: -4deg; }     .n5 svg { left: 74%; top: 105%; transform: rotate(90deg); }
+
+/* 2. One centred column, nothing floating */
+.quiet { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.quiet .hero-actions { justify-content: center; }
+.face { width: 128px; height: 128px; margin-bottom: 32px; border-radius: 50%; overflow: hidden; box-shadow: var(--elevation-2), var(--card-edge); }
+.face img { width: 165%; max-width: none; margin: -14% 0 0 -30%; }
+.quiet .skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; margin-top: 72px; }
+
+/* 3. The headline is the picture, and he stands in front of it */
+#c { padding: 72px 0 0; align-items: stretch; }
+.poster { display: grid; grid-template: auto minmax(0, 1fr) / 1fr minmax(0, 820px) 1fr; }
+.poster h1 { grid-area: 1 / 1 / 2 / 4; text-align: center; line-height: 1; font-size: clamp(3rem, 13.2vw, 13rem); letter-spacing: -0.03em; white-space: nowrap; }
+.poster h1 small { display: block; margin-bottom: 0.2em; font-size: var(--hero-heading); letter-spacing: 0; }
+.cut { grid-area: 2 / 2; min-height: 380px; margin-top: clamp(-17rem, -16vw, -4rem); position: relative; z-index: 1; pointer-events: none; }
+.cut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.poster .used, .poster .hero-actions { align-self: end; padding-bottom: 56px; z-index: 2; }
+.poster .used { grid-area: 2 / 1; white-space: nowrap; }
+.poster .hero-actions { grid-area: 2 / 3; justify-content: flex-end; justify-self: end; flex-wrap: nowrap; }
+
+/* 4. A deck of projects that turns with the word */
+.deck { position: relative; aspect-ratio: 3 / 2; width: 100%; max-width: 600px; margin-inline: auto; }
+.deck img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 16px; box-shadow: var(--elevation-3); opacity: 0; transform: translateY(-64px) scale(0.84); transition: transform 0.6s var(--ease-smooth), opacity 0.4s; }
+.deck .at0 { opacity: 1; transform: none; z-index: 3; }
+.deck .at1 { opacity: 0.6; transform: translateY(-28px) scale(0.93); z-index: 2; }
+.deck .at2 { opacity: 0.3; transform: translateY(-52px) scale(0.86); z-index: 1; }
+.deck .out { opacity: 0; transform: translateY(40px); z-index: 4; }
+
+/* 5. The portrait is a selected layer */
+.file { position: relative; width: min(100%, 460px); margin-inline: auto; }
+.frame { position: relative; aspect-ratio: 1; border: 1.5px solid var(--color); }
+.frame img { display: block; width: 100%; }
+.frame em, .frame strong { position: absolute; font: var(--text-caption-font); font-size: 14px; }
+.frame em { bottom: calc(100% + 6px); left: 0; color: var(--color); }
+.frame strong { top: calc(100% + 10px); left: 50%; translate: -50% 0; padding: 2px 8px; border-radius: 4px; background: var(--color); color: var(--paper); white-space: nowrap; }
+.frame s { position: absolute; width: 10px; height: 10px; background: var(--paper); border: 1.5px solid var(--color); }
+.frame s:nth-of-type(1) { top: -6px; left: -6px; } .frame s:nth-of-type(2) { top: -6px; right: -6px; }
+.frame s:nth-of-type(3) { bottom: -6px; left: -6px; } .frame s:nth-of-type(4) { bottom: -6px; right: -6px; }
+.hero .layers { position: absolute; right: -72px; top: 28px; padding: 8px; border-radius: 12px; background: var(--paper); box-shadow: var(--elevation-3), var(--card-edge); }
+.layers li { padding: 6px 12px 6px 8px; border-radius: 6px; }
+.layers li:first-child { background: color-mix(in srgb, var(--color), transparent 80%); }
+
+@media (max-width: 991px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  #a .split > :first-child { padding-bottom: 0; }
+  .hero { padding-top: 80px; }
+  .hero .layers { right: -8px; top: auto; bottom: -56px; }
+  #e { padding-bottom: 96px; }
+  .frame strong { left: 0; translate: none; }
+  .n4 { right: 0; }
+  .deck { margin-top: 56px; }
+}
+@media (max-width: 767px) {
+  .hero .container { --bs-gutter-x: 48px; }
+  .poster { grid-template: auto auto auto minmax(300px, 1fr) / minmax(0, 1fr); }
+  .poster .used, .poster .hero-actions { grid-column: 1; align-self: start; justify-self: center; justify-content: center; text-align: center; padding-bottom: 16px; }
+  .poster .used { grid-row: 2; padding-top: 16px; } .poster .hero-actions { grid-row: 3; }
+  .cut { grid-area: 4 / 1; margin-top: 0; min-height: 320px; }
+  .quiet .skills { margin-top: 48px; gap: 12px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .deck img { transition: none; } }
