@@ -1,5 +1,5 @@
 :HL["/fabrication-hub/_next/static/chunks/2uoc1epirk9s5.css","style"]
-:HL["/fabrication-hub/_next/static/chunks/1wjxd5r5hn4xv.css","style"]
+:HL["/fabrication-hub/_next/static/chunks/126jb19qkg5fl.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"W4amREJHt5LLNZq3BcCzw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"4SsoTpRchINieCL5kRQqo","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
